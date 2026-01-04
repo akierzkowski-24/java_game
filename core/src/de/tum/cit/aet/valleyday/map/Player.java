@@ -1,12 +1,15 @@
 package de.tum.cit.aet.valleyday.map;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
+import com.badlogic.gdx.input.*;
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
+
 
 /**
  * Represents the player character in the game.
@@ -57,18 +60,34 @@ public class Player implements Drawable {
     }
     
     /**
-     * Move the player around in a circle by updating the linear velocity of its hitbox every frame.
-     * This doesn't actually move the player, but it tells the physics engine how the player should move next frame.
-     * @param frameTime the time since the last frame.
+     * Updates the player's movement based on keyboard input by modifying the hitbox's linear velocity.
+     * This instructs the physics engine how to move the player in the upcoming frame. 
+     * @param frameTime the time elapsed since the last frame.
      */
     public void tick(float frameTime) {
         this.elapsedTime += frameTime;
-        // Make the player move in a circle with radius 2 tiles
-        // You can change this to make the player move differently, e.g. in response to user input.
-        // See Gdx.input.isKeyPressed() for keyboard input
-        float xVelocity = (float) Math.sin(this.elapsedTime) * 2;
-        float yVelocity = (float) Math.cos(this.elapsedTime) * 2;
+        
+        //Set the base values (not moving)
+        float xVelocity = 0;
+        float yVelocity = 0;
+        // Handle vertical movement: Up Arrow (19) and Down Arrow (20)
+        if (Gdx.input.isKeyPressed(19)){
+            yVelocity = 2f;
+        }
+        if (Gdx.input.isKeyPressed(20)) {
+            yVelocity = -2f;
+        }
+
+        // Handle horizontal movement: Left Arrow (21) and Right Arrow (22)
+        if (Gdx.input.isKeyPressed(21)) {
+            xVelocity = -2f;
+        }
+        if (Gdx.input.isKeyPressed(22)) {
+            xVelocity = 2f;
+        }
+        
         this.hitbox.setLinearVelocity(xVelocity, yVelocity);
+        
     }
     
     @Override
