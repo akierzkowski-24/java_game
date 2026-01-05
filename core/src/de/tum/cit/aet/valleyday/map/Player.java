@@ -6,7 +6,6 @@ import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
-import com.badlogic.gdx.input.*;
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -22,6 +21,11 @@ public class Player implements Drawable {
     
     /** The Box2D hitbox of the player, used for position and collision detection. */
     private final Body hitbox;
+
+    // Sets up the directions naming
+    private final static int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
+    private int currentDirection;
+    
     
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
@@ -73,17 +77,26 @@ public class Player implements Drawable {
         // Handle vertical movement: Up Arrow (19) and Down Arrow (20)
         if (Gdx.input.isKeyPressed(19)){
             yVelocity = 2f;
+            currentDirection = UP;
         }
         if (Gdx.input.isKeyPressed(20)) {
             yVelocity = -2f;
+            currentDirection = DOWN;
         }
 
         // Handle horizontal movement: Left Arrow (21) and Right Arrow (22)
         if (Gdx.input.isKeyPressed(21)) {
             xVelocity = -2f;
+            currentDirection = LEFT;
         }
         if (Gdx.input.isKeyPressed(22)) {
             xVelocity = 2f;
+            currentDirection = RIGHT;
+        }
+
+        // Handles invalid input, character is standing in result
+        if(xVelocity == 0 && yVelocity == 0){
+            currentDirection = -1;
         }
         
         this.hitbox.setLinearVelocity(xVelocity, yVelocity);
@@ -93,7 +106,19 @@ public class Player implements Drawable {
     @Override
     public TextureRegion getCurrentAppearance() {
         // Get the frame of the walk down animation that corresponds to the current time.
-        return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+        switch (currentDirection) {
+            case UP:
+                return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);                
+            case DOWN: 
+                return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+            case LEFT:
+                return Animations.CHARACTER_WALK_LEFT.getKeyFrame(this.elapsedTime, true);
+            case RIGHT:
+                return Animations.CHARACTER_WALK_RIGHT.getKeyFrame(this.elapsedTime, true);        
+            default:
+                return Animations.CHARACTER_STANDING.getKeyFrame(this.elapsedTime, true);
+        }
+        
     }
     
     @Override
