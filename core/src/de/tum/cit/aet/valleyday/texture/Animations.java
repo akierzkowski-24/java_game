@@ -1,5 +1,7 @@
 package de.tum.cit.aet.valleyday.texture;
 
+import javax.swing.SpinnerDateModel;
+
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -50,10 +52,34 @@ public class Animations {
             SpriteSheet.CHARACTER.at(2, 4));
 
     /**
-     * The animation for the character standing.
+     * The animation for the character standing looking down.
      */
-    public static final Animation<TextureRegion> CHARACTER_STANDING = new Animation<>(0.1f,
+    public static final Animation<TextureRegion> CHARACTER_STANDING_DOWN = new Animation<>(0.1f,
         SpriteSheet.CHARACTER.at(1, 1)
     );
+    /**
+     * The animation for the character standing looking up.
+     */
+    public static final Animation<TextureRegion> CHARACTER_STANDING_UP = new Animation<>(0.1f,
+            SpriteSheet.CHARACTER.at(3, 1));
     
+    /**
+     * The animation for the character standing looking left.
+     */
+    public static final Animation<TextureRegion> CHARACTER_STANDING_LEFT = new Animation<>(0.1f,
+            SpriteSheet.CHARACTER.at(4, 1));
+
+    
+    /**
+     * The animation for the character standing looking right.
+     */
+    public static final Animation<TextureRegion> CHARACTER_STANDING_RIGHT = new Animation<>(0.1f,
+            SpriteSheet.CHARACTER.at(2, 1));
+    
+
+    // Test Animation for removing debris
+    public static final Animation<TextureRegion> CHARACTER_REMOVING_DEBRIS = new Animation<>(1f,
+        SpriteSheet.CHARACTER.at(2, 6),
+        SpriteSheet.CHARACTER.at(2,7)
+    );
 }

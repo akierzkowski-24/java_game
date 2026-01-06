@@ -25,6 +25,12 @@ public class Player implements Drawable {
     // Sets up the directions naming
     private final static int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
     private int currentDirection;
+    private int lastDirection;
+    private boolean isAKeyPressed;
+
+    // Sets up the timer for the time elapsed since a key has been pressed
+    private float keyPressTimer;
+    private boolean isRemovingDebris = false;
     
     
     public Player(World world, float x, float y) {
@@ -74,49 +80,106 @@ public class Player implements Drawable {
         //Set the base values (not moving)
         float xVelocity = 0;
         float yVelocity = 0;
+        isAKeyPressed = false;
         // Handle vertical movement: Up Arrow (19) and Down Arrow (20)
         if (Gdx.input.isKeyPressed(19)){
             yVelocity = 2f;
-            currentDirection = UP;
+            lastDirection = currentDirection = UP;
+            isAKeyPressed = true;
         }
         if (Gdx.input.isKeyPressed(20)) {
             yVelocity = -2f;
-            currentDirection = DOWN;
+            lastDirection = currentDirection = DOWN;
+            isAKeyPressed = true;
         }
 
         // Handle horizontal movement: Left Arrow (21) and Right Arrow (22)
         if (Gdx.input.isKeyPressed(21)) {
             xVelocity = -2f;
-            currentDirection = LEFT;
+            lastDirection = currentDirection = LEFT;
+            isAKeyPressed = true;
         }
         if (Gdx.input.isKeyPressed(22)) {
             xVelocity = 2f;
-            currentDirection = RIGHT;
+            lastDirection = currentDirection = RIGHT;
+            isAKeyPressed = true;
         }
+
+        // Handle removing debris
+        removeDebris(frameTime);
+        
 
         // Handles invalid input, character is standing in result
         if(xVelocity == 0 && yVelocity == 0){
-            currentDirection = -1;
+            currentDirection = lastDirection;
+            if (!isRemovingDebris){
+                isAKeyPressed = false;
+                this.elapsedTime = 0;
+            }
+            
         }
         
         this.hitbox.setLinearVelocity(xVelocity, yVelocity);
         
     }
+
+
+    public void removeDebris(float frameTime){        
+        if (Gdx.input.isKeyPressed(32)){
+            isRemovingDebris = true;
+            isAKeyPressed = true;
+        }
+        else{
+            isRemovingDebris = false;
+            //this.elapsedTime = 0;
+        }
+            /*
+            keyPressTimer += this.elapsedTime;
+            if (keyPressTimer > 1f){
+                return true;
+            }
+        }
+        else{
+            keyPressTimer = 0f;            
+        }
+        return false;*/
+        
+        
+
+    }
     
     @Override
     public TextureRegion getCurrentAppearance() {
-        // Get the frame of the walk down animation that corresponds to the current time.
+
+        if (isRemovingDebris) {
+            return Animations.CHARACTER_REMOVING_DEBRIS.getKeyFrame(this.elapsedTime, false);
+        }
+
+        // Get the frame of the apprioperiate walking / standing animation that corresponds to the current time.
         switch (currentDirection) {
             case UP:
-                return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);                
+                if (isAKeyPressed){
+                    return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
+                }
+                return Animations.CHARACTER_STANDING_UP.getKeyFrame(this.elapsedTime, false);
+                               
             case DOWN: 
-                return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+                if (isAKeyPressed) {
+                    return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
+                }
+                return Animations.CHARACTER_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
             case LEFT:
-                return Animations.CHARACTER_WALK_LEFT.getKeyFrame(this.elapsedTime, true);
+                if (isAKeyPressed) {
+                    return Animations.CHARACTER_WALK_LEFT.getKeyFrame(this.elapsedTime, true);
+                }
+                return Animations.CHARACTER_STANDING_LEFT.getKeyFrame(this.elapsedTime, false);
             case RIGHT:
-                return Animations.CHARACTER_WALK_RIGHT.getKeyFrame(this.elapsedTime, true);        
-            default:
-                return Animations.CHARACTER_STANDING.getKeyFrame(this.elapsedTime, true);
+                if (isAKeyPressed) {
+                    return Animations.CHARACTER_WALK_RIGHT.getKeyFrame(this.elapsedTime, true);
+                }
+                return Animations.CHARACTER_STANDING_RIGHT.getKeyFrame(this.elapsedTime, false);       
+            default:                
+                return Animations.CHARACTER_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
         }
         
     }
