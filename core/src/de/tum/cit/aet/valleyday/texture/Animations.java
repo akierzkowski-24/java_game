@@ -77,9 +77,53 @@ public class Animations {
             SpriteSheet.CHARACTER.at(2, 1));
     
 
-    // Test Animation for removing debris
-    public static final Animation<TextureRegion> CHARACTER_REMOVING_DEBRIS = new Animation<>(1f,
+    // The animation for removing debris facing right
+    public static final Animation<TextureRegion> CHARACTER_REMOVING_DEBRIS_RIGHT = new Animation<>(1f,
         SpriteSheet.CHARACTER.at(2, 6),
         SpriteSheet.CHARACTER.at(2,7)
     );
+    
+    // The animation for removing debris facing up
+    public static final Animation<TextureRegion> CHARACTER_REMOVING_DEBRIS_UP = new Animation<>(1f,
+            SpriteSheet.CHARACTER.at(3, 6),
+            SpriteSheet.CHARACTER.at(3, 7));
+    
+    // The animation for removing debris facing left
+    public static final Animation<TextureRegion> CHARACTER_REMOVING_DEBRIS_LEFT = new Animation<>(1f,
+            SpriteSheet.CHARACTER.at(4, 6),
+            SpriteSheet.CHARACTER.at(4, 7));
+
+    // The animation for removing debris facing down
+    public static final Animation<TextureRegion> CHARACTER_REMOVING_DEBRIS_DOWN = new Animation<>(1f,
+            SpriteSheet.CHARACTER.at(1, 6),
+            SpriteSheet.CHARACTER.at(1, 7));
+
+    // The animation shooing facing down
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_DOWN = new Animation<>(0.1f,
+            SpriteSheet.CHARACTER.at(1, 10),
+            SpriteSheet.CHARACTER.at(1, 11),
+            SpriteSheet.CHARACTER.at(1, 12),
+            SpriteSheet.CHARACTER.at(1, 13));
+
+    // The animation shooing facing right
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_RIGHT = new Animation<>(0.1f,
+            SpriteSheet.CHARACTER.at(2, 10),
+            SpriteSheet.CHARACTER.at(2, 11),
+            SpriteSheet.CHARACTER.at(2, 12),
+            SpriteSheet.CHARACTER.at(2, 13));
+
+    // The animation shooing facing up
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_UP = new Animation<>(0.1f,
+            SpriteSheet.CHARACTER.at(3, 10),
+            SpriteSheet.CHARACTER.at(3, 11),
+            SpriteSheet.CHARACTER.at(3, 12),
+            SpriteSheet.CHARACTER.at(3, 13));
+    
+    // The animation shooing facing left
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_LEFT = new Animation<>(0.1f,
+            SpriteSheet.CHARACTER.at(4, 10),
+            SpriteSheet.CHARACTER.at(4, 11),
+            SpriteSheet.CHARACTER.at(4, 12),
+            SpriteSheet.CHARACTER.at(4, 13));
+
 }
