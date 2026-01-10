@@ -126,4 +126,47 @@ public class Animations {
             SpriteSheet.CHARACTER.at(4, 12),
             SpriteSheet.CHARACTER.at(4, 13));
 
+
+        // The animation shooing - standng facing down
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_AND_STANDING_DOWN = new Animation<>(0.1f,
+                    SpriteSheet.CHARACTER.at(1, 10));
+
+    // The animation shooing - staniding facing right
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_AND_STANDING_RIGHT = new Animation<>(0.1f,
+                    SpriteSheet.CHARACTER.at(2, 10));
+
+    // The animation shooing - standing facing up
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_AND_STANDING_UP = new Animation<>(0.1f,
+                    SpriteSheet.CHARACTER.at(3, 10));
+
+    // The animation shooing - standing facing left
+    public static final Animation<TextureRegion> CHARACTER_SHOOOING_AND_STANDING_LEFT = new Animation<>(0.1f,
+                    SpriteSheet.CHARACTER.at(4, 10));
+
+
+    // The animation for harvesting / planting facing right
+    public static final Animation<TextureRegion> CHARACTER_CONTEXT_ACTION_RIGHT = new Animation<>(1f,
+                    SpriteSheet.CHARACTER.at(2, 6),
+                    SpriteSheet.CHARACTER.at(2, 7),
+                    SpriteSheet.CHARACTER.at(2, 8));
+
+    // The animation for harvesting / planting facing up
+    public static final Animation<TextureRegion> CHARACTER_CONTEXT_ACTION_UP = new Animation<>(1f,
+                    SpriteSheet.CHARACTER.at(3, 6),
+                    SpriteSheet.CHARACTER.at(3, 7),
+                    SpriteSheet.CHARACTER.at(3, 8));
+
+    // The animation for harvesting / planting facing left
+    public static final Animation<TextureRegion> CHARACTER_CONTEXT_ACTION_LEFT = new Animation<>(1f,
+                    SpriteSheet.CHARACTER.at(4, 6),
+                    SpriteSheet.CHARACTER.at(4, 7),
+                    SpriteSheet.CHARACTER.at(4, 8));
+
+    // The animation for harvesting / planting facing down
+    public static final Animation<TextureRegion> CHARACTER_CONTEXT_ACTION_DOWN = new Animation<>(1f,
+                    SpriteSheet.CHARACTER.at(1, 6),
+                    SpriteSheet.CHARACTER.at(1, 7),
+                    SpriteSheet.CHARACTER.at(1, 8));
+
 }
+

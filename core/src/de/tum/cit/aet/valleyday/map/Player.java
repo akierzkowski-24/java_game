@@ -3,10 +3,12 @@ package de.tum.cit.aet.valleyday.map;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
+
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -28,15 +30,19 @@ public class Player implements Drawable {
     private final Body hitbox;
 
     // Sets up the directions naming
-    private final static int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
-    private int currentDirection = 1;
-    private int lastDirection = 1;
+    private final static int UP = 3, DOWN = 1, LEFT = 4, RIGHT = 2;
+    private int facingDirection = 1;
+    //private int facingDirection = 1;
 
     // Sets up the timer for the time elapsed since a key has been pressed
     private float keyPressTimer;
+
+    // State checkers
     private boolean isRemovingDebris = false;
     private boolean isAKeyPressed = false;
     private boolean isShooing = false;
+    private boolean isWalking = false;
+    private boolean isHarvesting = false;
 
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
@@ -90,90 +96,71 @@ public class Player implements Drawable {
         this.elapsedTime += frameTime;
 
         // Reset velocity so we stop if no keys are pressed
-        float xVelocity = 0;
-        float yVelocity = 0;
+        Vector2 velocity = new Vector2(0, 0);
         isAKeyPressed = false;
         isShooing = false;
+        isWalking = false;
+        isHarvesting = false;
 
-        // Check for special action keys
-        removeDebris(frameTime);
-        shooing(frameTime);
-
-        if (!isRemovingDebris) {
-
-            // Handle vertical movement, up and down
-            if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
-                yVelocity = 2f;
-                lastDirection = currentDirection = UP;
-                isAKeyPressed = true;
-            }
-            if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                yVelocity = -2f;
-                lastDirection = currentDirection = DOWN;
-                isAKeyPressed = true;
-            }
-
-            // Handle horizontal movement, left and right
-            if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-                xVelocity = -2f;
-                lastDirection = currentDirection = LEFT;
-                isAKeyPressed = true;
-            }
-            if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-                xVelocity = 2f;
-                lastDirection = currentDirection = RIGHT;
-                isAKeyPressed = true;
-            }
-
-        }
-
-        // Handles invalid input, character is standing in result
-        if (xVelocity == 0 && yVelocity == 0) {
-            currentDirection = lastDirection;
-            if (!isRemovingDebris & !isShooing) {
-                // reset the other parameters
-                isAKeyPressed = false;
-                this.elapsedTime = 0;
-            }
-
-        }
-
-        this.hitbox.setLinearVelocity(xVelocity, yVelocity);
-
-    }
-
-    /**
-     * Checks if the D key is held down to trigger the debris cleaning state.
-     */
-    public void removeDebris(float frameTime) {
-        if (Gdx.input.isKeyPressed(Input.Keys.D)) {
-            isRemovingDebris = true;
-            isAKeyPressed = true;
-        } else {
-            isRemovingDebris = false;
-            // this.elapsedTime = 0;
-        }
         /*
-         * keyPressTimer += this.elapsedTime;
-         * if (keyPressTimer > 1f){
-         * return true;
-         * }
-         * }
-         * else{
-         * keyPressTimer = 0f;
-         * }
-         * return false;
+         * // Check for special action keys
+         * removeDebris(frameTime);
+         * plantOrHarvest(frameTime);
+         * shooing(frameTime);
          */
 
+        // Check Inputs
+        handleInput(velocity);
+
+        // Physics
+        this.hitbox.setLinearVelocity(velocity);
+
+        // Reset timer if standing still and not performing actions
+        if (velocity.isZero() && !isRemovingDebris && !isShooing && !isHarvesting) {
+            this.elapsedTime = 0;
+        }
+
     }
 
-    public void shooing(float frameTime) {
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) {
-            isShooing = true;
+    public void handleInput(Vector2 velocity) {
+
+        // Skips the functions and checks if a key has been pressed
+        isRemovingDebris = Gdx.input.isKeyPressed(Input.Keys.D);
+        isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
+        isShooing = Gdx.input.isKeyPressed(Input.Keys.S);
+
+        if (isRemovingDebris || isHarvesting) {
+            velocity.set(0, 0);
+            isWalking = false;
+            return; // Exit method early so arrow keys are ignored
+        }
+
+        // Handle vertical movement, up and down
+        if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
+            velocity.y = 2f;
+            facingDirection = UP;
             isAKeyPressed = true;
-        } else {
-            isShooing = false;
-            // this.elapsedTime = 0;
+            isWalking = true;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+            velocity.y = -2f;
+            facingDirection = DOWN;
+            isAKeyPressed = true;
+            isWalking = true;
+        }
+
+        // Handle horizontal movement, left and right
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            velocity.x = -2f;
+            facingDirection = LEFT;
+            isAKeyPressed = true;
+            isWalking = true;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            velocity.x = 2f;
+            facingDirection = RIGHT;
+            isAKeyPressed = true;
+            isWalking = true;
         }
 
     }
@@ -188,12 +175,18 @@ public class Player implements Drawable {
     public TextureRegion getCurrentAppearance() {
 
         // We check the direction the character is facing/last faced
-        switch (currentDirection) {
+        switch (facingDirection) {
             case UP:
                 if (isRemovingDebris) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_UP.getKeyFrame(this.elapsedTime, false);
+                } else if (isHarvesting) {
+                    return Animations.CHARACTER_CONTEXT_ACTION_UP.getKeyFrame(this.elapsedTime, false);
                 } else if (isShooing) {
-                    return Animations.CHARACTER_SHOOOING_UP.getKeyFrame(this.elapsedTime, true);
+                    if (isWalking) {
+                        return Animations.CHARACTER_SHOOOING_UP.getKeyFrame(this.elapsedTime, true);
+                    } else {
+                        return Animations.CHARACTER_SHOOOING_AND_STANDING_UP.getKeyFrame(this.elapsedTime, false);
+                    }
 
                 } else if (isAKeyPressed) {
                     return Animations.CHARACTER_WALK_UP.getKeyFrame(this.elapsedTime, true);
@@ -204,8 +197,14 @@ public class Player implements Drawable {
             case DOWN:
                 if (isRemovingDebris) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_DOWN.getKeyFrame(this.elapsedTime, false);
+                } else if (isHarvesting) {
+                    return Animations.CHARACTER_CONTEXT_ACTION_DOWN.getKeyFrame(this.elapsedTime, false);
                 } else if (isShooing) {
-                    return Animations.CHARACTER_SHOOOING_DOWN.getKeyFrame(this.elapsedTime, true);
+                    if (isWalking) {
+                        return Animations.CHARACTER_SHOOOING_DOWN.getKeyFrame(this.elapsedTime, true);
+                    } else {
+                        return Animations.CHARACTER_SHOOOING_AND_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
+                    }
                 } else if (isAKeyPressed && !isRemovingDebris) {
                     return Animations.CHARACTER_WALK_DOWN.getKeyFrame(this.elapsedTime, true);
                 }
@@ -213,9 +212,16 @@ public class Player implements Drawable {
             case LEFT:
                 if (isRemovingDebris) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_LEFT.getKeyFrame(this.elapsedTime, false);
+                } else if (isHarvesting) {
+                    return Animations.CHARACTER_CONTEXT_ACTION_LEFT.getKeyFrame(this.elapsedTime, false);
+
                 } else if (isShooing) {
-                    return Animations.CHARACTER_SHOOOING_LEFT.getKeyFrame(this.elapsedTime, true);
-                } else if (isAKeyPressed && !isRemovingDebris) {
+                    if (isWalking) {
+                        return Animations.CHARACTER_SHOOOING_LEFT.getKeyFrame(this.elapsedTime, true);
+                    } else {
+                        return Animations.CHARACTER_SHOOOING_AND_STANDING_LEFT.getKeyFrame(this.elapsedTime, false);
+                    }
+                } else if (isAKeyPressed) {
                     return Animations.CHARACTER_WALK_LEFT.getKeyFrame(this.elapsedTime, true);
                 }
                 return Animations.CHARACTER_STANDING_LEFT.getKeyFrame(this.elapsedTime, false);
@@ -223,9 +229,15 @@ public class Player implements Drawable {
                 if (isRemovingDebris) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_RIGHT.getKeyFrame(this.elapsedTime, false);
 
+                } else if (isHarvesting) {
+                    return Animations.CHARACTER_CONTEXT_ACTION_RIGHT.getKeyFrame(this.elapsedTime, false);
                 } else if (isShooing) {
-                    return Animations.CHARACTER_SHOOOING_RIGHT.getKeyFrame(this.elapsedTime, true);
-                } else if (isAKeyPressed && !isRemovingDebris) {
+                    if (isWalking) {
+                        return Animations.CHARACTER_SHOOOING_RIGHT.getKeyFrame(this.elapsedTime, true);
+                    } else {
+                        return Animations.CHARACTER_SHOOOING_AND_STANDING_RIGHT.getKeyFrame(this.elapsedTime, false);
+                    }
+                } else if (isAKeyPressed) {
                     return Animations.CHARACTER_WALK_RIGHT.getKeyFrame(this.elapsedTime, true);
                 }
                 return Animations.CHARACTER_STANDING_RIGHT.getKeyFrame(this.elapsedTime, false);
