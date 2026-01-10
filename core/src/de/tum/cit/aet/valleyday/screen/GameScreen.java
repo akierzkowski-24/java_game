@@ -89,10 +89,15 @@ public class GameScreen implements Screen {
      * Currently, this just centers the camera at the origin.
      */
     private void updateCamera() {
+        // mapCamera.setToOrtho(false);
+        // mapCamera.position.x = 3.5f * TILE_SIZE_PX * SCALE;
+        // mapCamera.position.y = 3.5f * TILE_SIZE_PX * SCALE;
+        // mapCamera.update(); // This is necessary to apply the changes
+        float mapSize = 21 * TILE_SIZE_PX * SCALE;
         mapCamera.setToOrtho(false);
-        mapCamera.position.x = 3.5f * TILE_SIZE_PX * SCALE;
-        mapCamera.position.y = 3.5f * TILE_SIZE_PX * SCALE;
-        mapCamera.update(); // This is necessary to apply the changes
+        mapCamera.position.x = mapSize/2f;
+        mapCamera.position.y = mapSize/2f;
+        mapCamera.update();
     }
     
     private void renderMap() {

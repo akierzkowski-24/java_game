@@ -4,6 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.map.MapBlueprint;
+import de.tum.cit.aet.valleyday.map.Position;
+import java.util.ArrayList;
 
 import java.util.Arrays;
 import java.util.List;
@@ -48,6 +51,8 @@ public class GameMap {
     private final Chest chest;
     
     private final Flowers[][] flowers;
+    // The map blueprint
+    private final MapBlueprint blueprint;
     
     public GameMap(ValleyDayGame game) {
         this.game = game;
@@ -58,12 +63,40 @@ public class GameMap {
         this.chest = new Chest(world, 3, 3);
         // Create flowers in a 7x7 grid
         this.flowers = new Flowers[7][7];
+        //just leave blueprint null here
+        blueprint = null;
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
                 this.flowers[i][j] = new Flowers(i, j);
             }
         }
     }
+
+    // New constructor that uses the given .properties file to load the map
+    public GameMap(ValleyDayGame game, MapBlueprint blueprint) {
+    this.game = game;
+    this.world = new World(Vector2.Zero, true);
+    this.blueprint = blueprint;
+
+    Position start = blueprint.getEntrance();
+    if (start == null) {
+        throw new IllegalStateException("Entrance does not exists");
+    }
+
+    this.player = new Player(this.world, start.getX(), start.getY());
+    this.chest = new Chest(world, start.getX() + 1, start.getY());
+
+    int w = blueprint.getWidth();
+    int h = blueprint.getHeight();
+
+    this.flowers = new Flowers[w][h];
+    for (int x = 0; x < w; x++) {
+        for (int y = 0; y < h; y++) {
+            this.flowers[x][y] = new Flowers(x, y);
+        }
+    }
+}
+    
     
     /**
      * Updates the game state. This is called once per frame.

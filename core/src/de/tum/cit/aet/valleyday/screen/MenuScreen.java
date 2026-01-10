@@ -2,6 +2,7 @@ package de.tum.cit.aet.valleyday.screen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -14,6 +15,8 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
+import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
 
 /**
  * The MenuScreen class is responsible for displaying the main menu of the game.
@@ -43,15 +46,47 @@ public class MenuScreen implements Screen {
         table.add(new Label("Hello World from the Menu!", game.getSkin(), "title")).padBottom(80).row();
 
         // Create and add a button to go to the game screen
-        TextButton goToGameButton = new TextButton("Go To Game", game.getSkin());
-        table.add(goToGameButton).width(300).row();
-        goToGameButton.addListener(new ChangeListener() {
+    //     TextButton goToGameButton = new TextButton("Go To Game", game.getSkin());
+    //     table.add(goToGameButton).width(300).row();
+    //     goToGameButton.addListener(new ChangeListener() {
+    //         @Override
+    //         public void changed(ChangeEvent event, Actor actor) {
+    //             game.goToGame(); // Change to the game screen when button is pressed
+    //         }
+    //     });
+    // }
+
+        TextButton loadMapButton = new TextButton("Load Map", game.getSkin());
+        table.add(loadMapButton).width(300).row();
+
+        loadMapButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToGame(); // Change to the game screen when button is pressed
+            NativeFileChooserConfiguration config = new NativeFileChooserConfiguration();
+            config.title = "Select a map (.properties)";
+            config.directory = Gdx.files.absolute(System.getProperty("user.dir") + "/maps");
+
+                game.getFileChooser().chooseFile(config, new NativeFileChooserCallback() {
+                    @Override
+                    public void onFileChosen(FileHandle file) {
+                        if (file == null) return;
+                        game.startGameWithMap(file);
+                    }
+
+                    @Override
+                    public void onCancellation() {
+                        // cancelled
+                    }
+
+                    @Override
+                    public void onError(Exception exception) {
+                        System.out.println("File chooser error: " + exception.getMessage());
+                    }
+                });
             }
         });
     }
+
     
     /**
      * The render method is called every frame to render the menu screen.

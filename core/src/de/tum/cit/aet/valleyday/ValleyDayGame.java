@@ -3,10 +3,13 @@ package de.tum.cit.aet.valleyday;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.map.MapBlueprint;
+import de.tum.cit.aet.valleyday.map.MapLoader;
 import de.tum.cit.aet.valleyday.screen.GameScreen;
 import de.tum.cit.aet.valleyday.screen.MenuScreen;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
@@ -59,7 +62,7 @@ public class ValleyDayGame extends Game {
     public void create() {
         this.spriteBatch = new SpriteBatch(); // Create SpriteBatch for rendering
         this.skin = new Skin(Gdx.files.internal("skin/craftacular/craftacular-ui.json")); // Load UI skin
-        this.map = new GameMap(this); // Create a new game map (you should change this to load the map from a file instead)
+        //this.map = new GameMap(this); // Create a new game map (you should change this to load the map from a file instead)
         MusicTrack.BACKGROUND.play(); // Play some background music
         goToMenu(); // Navigate to the menu screen
     }
@@ -78,6 +81,15 @@ public class ValleyDayGame extends Game {
         this.setScreen(new GameScreen(this)); // Set the current screen to GameScreen
     }
 
+    // loads the game with the given file 
+    public void startGameWithMap(FileHandle file) {
+    MapLoader loader = new MapLoader();
+    MapBlueprint blueprint = loader.load(file);
+
+    this.map = new GameMap(this, blueprint);
+    goToGame();
+}
+
     /** Returns the skin for UI elements. */
     public Skin getSkin() {
         return skin;
@@ -92,6 +104,11 @@ public class ValleyDayGame extends Game {
     public GameMap getMap() {
         return map;
     }
+
+    // returns the NativeFileChooser instance
+    public NativeFileChooser getFileChooser() {
+    return fileChooser;
+}
     
     /**
      * Switches to the given screen and disposes of the previous screen.
