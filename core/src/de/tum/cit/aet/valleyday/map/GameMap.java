@@ -66,7 +66,7 @@ public class GameMap {
         // Create flowers in a 7x7 grid
         this.flowers = new Flowers[7][7];
         //just leave blueprint null here
-        this.snail = new Snail(3, 5);
+        this.snail = new Snail(3, 5,player);
         blueprint = null;
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
@@ -88,7 +88,7 @@ public class GameMap {
 
     this.player = new Player(this.world, start.getX(), start.getY());
     this.chest = new Chest(world, start.getX() + 1, start.getY());
-    this.snail = new Snail( 3, 5);
+    this.snail = new Snail( 3, 5,player);
 
     int w = blueprint.getWidth();
     int h = blueprint.getHeight();
