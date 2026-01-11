@@ -12,5 +12,6 @@ public class Textures {
     public static final TextureRegion FLOWERS = SpriteSheet.BASIC_TILES.at(2, 5);
 
     public static final TextureRegion CHEST = SpriteSheet.BASIC_TILES.at(5, 5);
+    public static final TextureRegion SNAIL_1 = SpriteSheet.SNAIL.at(1, 1);
     
 }
