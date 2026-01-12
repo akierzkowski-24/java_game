@@ -88,7 +88,7 @@ public class GameMap {
 
     this.player = new Player(this.world, start.getX(), start.getY());
     this.chest = new Chest(world, start.getX() + 1, start.getY());
-    this.snail = new Snail( 3, 5,player);
+    this.snail = new Snail( 3, 5, player);
 
     int w = blueprint.getWidth();
     int h = blueprint.getHeight();
@@ -109,7 +109,19 @@ public class GameMap {
      */
     public void tick(float frameTime) {
         this.player.tick(frameTime);
-        this.snail.tick(frameTime);
+
+        // Implements the shooing functionality for the player and the snail - it stops the snail for now 
+        if (this.snail.isAlive()){
+            if ((Math.abs(this.snail.getX() - this.player.getX()) <= 1 && this.player.isShooing())
+                || (Math.abs(this.snail.getY() - this.player.getY()) <= 1 && this.player.isShooing())){
+                // more stuff to do later (it should flee)
+                this.snail.setAlive(false);
+            }
+            else{
+                this.snail.tick(frameTime);
+            }
+        }
+        
         doPhysicsStep(frameTime);
     }
     

@@ -129,6 +129,8 @@ public class Player implements Drawable {
         isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
         isShooing = Gdx.input.isKeyPressed(Input.Keys.S);
 
+        
+
         if (isRemovingDebris || isHarvesting) {
             velocity.set(0, 0);
             isWalking = false;
@@ -176,6 +178,8 @@ public class Player implements Drawable {
 
         // We check the direction the character is facing/last faced
         switch (facingDirection) {
+
+            
             case UP:
                 if (isRemovingDebris) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_UP.getKeyFrame(this.elapsedTime, false);
@@ -261,4 +265,14 @@ public class Player implements Drawable {
         // change every frame).
         return hitbox.getPosition().y;
     }
+
+    public int getFacingDirection() {
+        return facingDirection;
+    }
+
+    public boolean isShooing() {
+        return isShooing;
+    }
+
+    
 }

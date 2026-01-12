@@ -17,10 +17,12 @@ public enum SpriteSheet {
     
     /** The character spritesheet, which has a grid size of 16x32. */
     CHARACTER("character.png", 16, 32),
+    WIDE_CHARACTER("character.png", 32, 32),
     /** The basic tiles spritesheet, which has a grid size of 16x16. */
     BASIC_TILES("basictiles.png", 16, 16),
 
-    CREATURES("creatures.png", 16, 16),
+    // The creatures spirtesheet is 17x17 not 16x16
+    CREATURES("creatures.png", 17, 17),
 
     SNAIL("snail.png",41,33);
 

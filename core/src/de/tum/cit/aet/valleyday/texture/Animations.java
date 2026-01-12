@@ -56,6 +56,7 @@ public class Animations {
      */
     public static final Animation<TextureRegion> CHARACTER_STANDING_DOWN = new Animation<>(0.1f,
         SpriteSheet.CHARACTER.at(1, 1)
+        //SpriteSheet.WIDE_CHARACTER.at(5,1)
     );
     /**
      * The animation for the character standing looking up.
@@ -167,6 +168,16 @@ public class Animations {
                     SpriteSheet.CHARACTER.at(1, 6),
                     SpriteSheet.CHARACTER.at(1, 7),
                     SpriteSheet.CHARACTER.at(1, 8));
+
+
+        /* 
+    public static final Animation<TextureRegion> CHARACTER_STANDING_WITH_SWORD_DOWN = new Animation<>(0.1f,
+                    SpriteSheet.WIDE_CHARACTER.at(5, 1)
+    // SpriteSheet.WIDE_CHARACTER.at(5,1)
+    );
+    */
+    
+
 
 }
 

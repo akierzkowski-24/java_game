@@ -13,12 +13,14 @@ public class Snail implements Drawable{
     private int y;
     private float elapsedTime;
     Player player;
+    //checks if the snail is alive
+    private boolean isAlive;
     
     public Snail(int x, int y, Player player){
         this.x = x;
         this.y = y;
         this.player = player;
-
+        isAlive = true;
     }   
     // Generates a random int between 0-3 and moves in one of the directions
     public void moveRandomDirection(){
@@ -166,5 +168,14 @@ public class Snail implements Drawable{
     public float getY() {
         return y;
     }
+    
+    public boolean isAlive() {
+        return isAlive;
+    }
+    public void setAlive(boolean isAlive) {
+        this.isAlive = isAlive;
+    }
+
+    
 
 }
