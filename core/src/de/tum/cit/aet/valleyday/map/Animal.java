@@ -15,7 +15,7 @@ public abstract class Animal implements Drawable {
     Player player;
     // checks if the snail is alive
     private boolean isAlive;
-    private boolean goRight = false;;
+    private int goDirection = 0;
 
     public Animal(int x, int y, Player player) {
         this.x = x;
@@ -42,13 +42,6 @@ public abstract class Animal implements Drawable {
                 break;
         }
     }
-    /*
-     * public void moveRight(){
-     * for (int i = 0; i < 100; i++) {
-     * x++;
-     * }
-     * }
-     */
 
     public void moveTowardsPlayer() {
         float x_distance = (int) player.getX() - x;
@@ -136,11 +129,24 @@ public abstract class Animal implements Drawable {
     public void tick(float frameTime) {
         this.elapsedTime += frameTime;
 
-        if (goRight) {
-            x++;
-        }
 
         if (elapsedTime >= 1.3) {
+            //moves to the set direction from shooing
+            switch (goDirection) {
+            case 1: x++;
+                    elapsedTime = 0;
+                    return;
+            case 2: x--;
+                    elapsedTime = 0;
+                    return;
+            case 3: y++;
+                    elapsedTime = 0;
+                    return;
+            case 4: y--;
+                     elapsedTime = 0;
+                    return;
+    
+        }
 
             if (Math.abs((int) player.getX() - x) + Math.abs((int) player.getY() - y) < 9) {
                 moveTowardsPlayer();
@@ -151,6 +157,46 @@ public abstract class Animal implements Drawable {
         }
 
     }
+    // Implements the shooing functionality for the player and the snail, the snail flees after beeing shoed
+        public void animalShooCheck(){
+            if(this.isAlive){
+                if (this.player.isShooing()){
+                // we check if there is 1 tile distance for the shooing spot between player and the animal
+                int checkX = (int)player.getX();
+                int checkY = (int)player.getY();
+                if (player.getFacingDirection() == player.getRIGHT()) {
+                    checkX++;
+                }
+                else if (player.getFacingDirection() == player.getLEFT()){
+                    checkX--;
+                } 
+                else if (player.getFacingDirection() == player.getUP()) {
+                    checkY++;
+                }
+                else if (player.getFacingDirection() == player.getDOWN()){
+                     checkY--;
+                }
+                //if the animal is on the tile that is being shooed we setAlive to false
+               if (player.isShooing() && checkX == (int)this.getX() && checkY == (int)this.getY()) {
+            this.setAlive(false);
+                //depending on the facingDirection we set "goDirection" to the facingDirection so the animal flees in that direction
+            if (player.getFacingDirection() == player.getRIGHT()){
+                this.setRight();
+            }
+            else if (player.getFacingDirection() == player.getLEFT()){
+                this.setLeft();
+            }
+            else if (player.getFacingDirection() == player.getUP()){ 
+                this.setUp();
+            }
+            else if (player.getFacingDirection() == player.getDOWN()){
+                this.setDown();
+            }
+            
+        }    
+    }
+    }
+}
 
     @Override
     public abstract TextureRegion getCurrentAppearance();
@@ -173,12 +219,20 @@ public abstract class Animal implements Drawable {
         this.isAlive = isAlive;
     }
 
-    public void setGoRight(boolean goRight) {
-        this.goRight = goRight;
+    public void setRight(){
+        this.goDirection = 1;
+    }
+    public void setLeft(){
+        this.goDirection = 2;
     }
 
-    public boolean isGoRight() {
-        return goRight;
+    public void setUp(){
+        this.goDirection = 3;
     }
+
+    public void setDown(){
+        this.goDirection = 4;
+    }
+    
 
 }
