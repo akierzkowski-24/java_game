@@ -98,7 +98,8 @@ public class GameScreen implements Screen {
         mapCamera.position.x = mapSize/2f;
         mapCamera.position.y = mapSize/2f;
         mapCamera.update();
-    }
+}
+    
     
     private void renderMap() {
         // This configures the spriteBatch to use the camera's perspective when rendering

@@ -30,7 +30,7 @@ public class Player implements Drawable {
     private final Body hitbox;
 
     // Sets up the directions naming
-    private final static int UP = 3, DOWN = 1, LEFT = 4, RIGHT = 2;
+    private final int UP = 3, DOWN = 1, LEFT = 4, RIGHT = 2;
     private int facingDirection = 1;
     //private int facingDirection = 1;
 
@@ -273,6 +273,23 @@ public class Player implements Drawable {
     public boolean isShooing() {
         return isShooing;
     }
+
+    public int getUP() {
+        return UP;
+    }
+
+    public int getDOWN() {
+        return DOWN;
+    }
+
+    public int getLEFT() {
+        return LEFT;
+    }
+
+    public int getRIGHT() {
+        return RIGHT;
+    }
+
 
     
 }

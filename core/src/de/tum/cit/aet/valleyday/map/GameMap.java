@@ -112,10 +112,26 @@ public class GameMap {
 
         // Implements the shooing functionality for the player and the snail - it stops the snail for now 
         if (this.snail.isAlive()){
-            if ((Math.abs(this.snail.getX() - this.player.getX()) <= 1 && this.player.isShooing())
-                || (Math.abs(this.snail.getY() - this.player.getY()) <= 1 && this.player.isShooing())){
+            if (this.player.isShooing()){
                 // more stuff to do later (it should flee)
-                this.snail.setAlive(false);
+       
+                int CheckX = (int)player.getX();
+                if (player.getFacingDirection() == player.getRIGHT()) {
+                    CheckX++;
+                    
+                }
+                // else if(player.getFacingDirection() == player.getLEFT()){
+                //     {
+                //     CheckX--;
+                //     }
+                // }
+                if (CheckX == snail.getX()) {
+                    this.snail.setAlive(false);
+                    snail.moveRight();
+                }
+            }
+            else if((Math.abs(this.snail.getY() - this.player.getY()) <= 1 && this.player.isShooing())){
+                
             }
             else{
                 this.snail.tick(frameTime);

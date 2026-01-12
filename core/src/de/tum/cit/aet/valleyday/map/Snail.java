@@ -40,6 +40,11 @@ public class Snail implements Drawable{
                 break;
         }
     }
+    public void moveRight(){
+        for (int i = 0; i < 20; i++) {
+            x++;
+        }
+    }
 
     public void moveTowardsPlayer(){
         float x_distance = (int)player.getX() - x;
