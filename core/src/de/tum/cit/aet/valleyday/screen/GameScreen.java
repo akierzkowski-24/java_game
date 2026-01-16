@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.map.Debris;
+import de.tum.cit.aet.valleyday.map.Fence;
 import de.tum.cit.aet.valleyday.map.Flowers;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.GameMap;
@@ -112,7 +114,17 @@ public class GameScreen implements Screen {
         // You may want to add a method to GameMap to return all the drawables in the correct order
         for (Flowers flowers : map.getFlowers()) {
             draw(spriteBatch, flowers);
+
         }
+        /**goes over each array of the map range and checks whether our saved coordinate is 
+        * not null(meaning there should be debris/fence), if so draws it
+                 * */
+        for (int x = 0; x < map.getDebrisTiles().length; x++) {
+            for (int y = 0; y < map.getDebrisTiles()[0].length; y++) {
+        if (map.getDebrisTiles()[x][y] != null) draw(spriteBatch, map.getDebrisTiles()[x][y]);
+        if (map.getFenceTiles()[x][y] != null) draw(spriteBatch, map.getFenceTiles()[x][y]);
+    }
+}       
         draw(spriteBatch, map.getChest());
         draw(spriteBatch, map.getPlayer());
         draw(spriteBatch, map.getSnail());

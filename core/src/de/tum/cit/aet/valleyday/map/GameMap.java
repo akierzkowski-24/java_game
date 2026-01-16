@@ -55,6 +55,15 @@ public class GameMap {
     private final MapBlueprint blueprint;
 
     private final Snail snail;
+
+    private final Exit exit;
+
+
+
+    //debris tiles array contains positions of debrises on X x Y
+    private Debris[][] debrisTiles;
+    //fence tiles array contains positions of fences on X x Y
+    private Fence[][] fenceTiles;
     
     public GameMap(ValleyDayGame game) {
         this.game = game;
@@ -67,7 +76,10 @@ public class GameMap {
         this.flowers = new Flowers[7][7];
         //just leave blueprint null here
         this.snail = new Snail(3, 5,player);
+        this.debrisTiles = null;
         blueprint = null;
+        this.fenceTiles = null;
+        this.exit = null;
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
                 this.flowers[i][j] = new Flowers(i, j);
@@ -85,6 +97,7 @@ public class GameMap {
     if (start == null) {
         throw new IllegalStateException("Entrance does not exists");
     }
+    this.exit = new Exit(world,blueprint.getExit().getX(),blueprint.getExit().getY());
 
     this.player = new Player(this.world, start.getX(), start.getY());
     this.chest = new Chest(world, start.getX() + 1, start.getY());
@@ -92,6 +105,19 @@ public class GameMap {
 
     int w = blueprint.getWidth();
     int h = blueprint.getHeight();
+    //Creates boolean array of widths and heights of the whole map size
+    this.debrisTiles = new Debris[w][h];
+    this.fenceTiles = new Fence[w][h];
+
+    //Sets true to only the positions where there are debris and fences according to .properties
+    for(Position p : blueprint.getDebris()) {
+        debrisTiles[p.getX()][p.getY()] = new Debris(p.getX(), p.getY());
+        
+    }
+    for(Position p : blueprint.getFences()) {
+        fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY());
+    }
+
 
     this.flowers = new Flowers[w][h];
     for (int x = 0; x < w; x++) {
@@ -152,5 +178,17 @@ public class GameMap {
     public Snail getSnail() {
         return snail;
     }
+    //
+    public Debris[][] getDebrisTiles(){
+        return debrisTiles;
+    }
+
+    public Fence[][] getFenceTiles(){
+        return this.fenceTiles;
+    }
+    public Exit getExit(){
+        return this.exit;
+    }
+
 
 }
