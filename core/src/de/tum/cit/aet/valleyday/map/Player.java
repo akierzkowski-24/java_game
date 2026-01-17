@@ -36,17 +36,15 @@ public class Player implements Drawable {
     private int facingDirection = 1;
     //private int facingDirection = 1;
 
-    // Sets up the timer for the time elapsed since a key has been pressed
-    private float keyPressTimer;
-
     // State checkers
     private boolean isRemovingDebris = false;
     private float debrisTimer = 0f; 
-    private static final float DEBRIS_REMOVAL_TIME = 1.0f; // 1 second threshold
+    private static final float DEBRIS_REMOVAL_TIME = 1.0f;
     private boolean isAKeyPressed = false;
     private boolean isShooing = false;
     private boolean isWalking = false;
     private boolean isHarvesting = false;
+    private boolean hasShovel = false;
 
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
@@ -106,13 +104,6 @@ public class Player implements Drawable {
         isWalking = false;
         isHarvesting = false;
 
-        /*
-         * // Check for special action keys
-         * removeDebris(frameTime);
-         * plantOrHarvest(frameTime);
-         * shooing(frameTime);
-         */
-
         // Check Inputs
         handleInput(velocity, frameTime);
 
@@ -135,6 +126,10 @@ public class Player implements Drawable {
         
         if(Gdx.input.isKeyPressed(Input.Keys.D)){
             debrisTimer += frameTime;
+            if(hasShovel){
+                // maybe adding twice equals in half a sec
+                debrisTimer += frameTime;
+            }
             if (debrisTimer >= DEBRIS_REMOVAL_TIME){
                 isRemovingDebris = true;
                 debrisTimer = 0f;
@@ -193,7 +188,6 @@ public class Player implements Drawable {
 
         // We check the direction the character is facing/last faced
         switch (facingDirection) {
-
             
             case UP:
                 if (isInteracting) {
@@ -289,6 +283,10 @@ public class Player implements Drawable {
         }
     }
 
+    public Position currentPosition(){
+        return new Position(Math.round(getX()), Math.round(getY()));
+    }
+
     @Override
     public float getX() {
         // The x-coordinate of the player is the x-coordinate of the hitbox (this can
@@ -302,6 +300,7 @@ public class Player implements Drawable {
         // change every frame).
         return hitbox.getPosition().y;
     }
+
 
     public int getFacingDirection() {
         return facingDirection;
@@ -329,6 +328,14 @@ public class Player implements Drawable {
 
     public boolean isRemovingDebris() {
         return isRemovingDebris;
+    }
+
+    public boolean hasShovel() {
+        return hasShovel;
+    }
+
+    public void hasShovel(boolean hasShovel) {
+        this.hasShovel = hasShovel;
     }
     
 

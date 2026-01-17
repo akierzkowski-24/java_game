@@ -20,8 +20,8 @@ public enum SpriteSheet {
     WIDE_CHARACTER("character.png", 32, 32),
     /** The basic tiles spritesheet, which has a grid size of 16x16. */
     BASIC_TILES("basictiles.png", 16, 16),
-    //basics spritesheet
-    BASICS("basics.png", 16, 16),
+    //basics spritesheet which is 19x19 not 16x16 
+    BASICS("basics.png", 19, 19),
 
     // The creatures spirtesheet is 17x17 not 16x16
     CREATURES("creatures.png", 17, 17),
@@ -32,7 +32,9 @@ public enum SpriteSheet {
     FARM_THINGS("farmthings.png", 16, 16),
 
     // The fences spritesheet
-    FENCE_GATE("Fance_Gate.png", 48, 24);
+    FENCE_GATE("Fance_Gate.png", 48, 24),
+
+    FERTILIZER("fertilizer_16x16.png", 16, 16);
 
 
     

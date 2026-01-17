@@ -68,6 +68,11 @@ public class GameMap {
     // fence tiles array contains positions of fences on X x Y
     private Fence[][] fenceTiles;
 
+    //lists containing items under debris (not visible at first)
+    private final List<Fertilizer> fertilizers = new ArrayList<>();
+    private final List<WateringCan> wateringCans = new ArrayList<>();
+    private final List<Shovel> shovels = new ArrayList<>();
+
     public GameMap(ValleyDayGame game) {
         this.game = game;
         this.world = new World(Vector2.Zero, true);
@@ -95,6 +100,10 @@ public class GameMap {
         this.game = game;
         this.world = new World(Vector2.Zero, true);
         this.blueprint = blueprint;
+        System.out.println("--- DEBUG: Hidden Items Locations ---");
+        blueprint.getItemsUnderDebris().forEach((position, item) -> {
+            System.out.println("Item: " + item + " located at X: " + position.getX() + ", Y: " + position.getY());
+        });
 
         Position start = blueprint.getEntrance();
         if (start == null) {
@@ -150,6 +159,8 @@ public class GameMap {
             interactWithDebris(this.player.facingTile());
         }
 
+        Interactions.update(this, frameTime);
+
         doPhysicsStep(frameTime);
 
     }
@@ -169,6 +180,7 @@ public class GameMap {
         }
     }
 
+
     public void interactWithDebris(Position pos) {
         int x = pos.getX();
         int y = pos.getY();
@@ -186,10 +198,13 @@ public class GameMap {
                 case EXIT:
                     break;
                 case FERTILIZER:
+                    this.fertilizers.add(new Fertilizer(x, y));
                     break;
                 case SHOVEL:
+                    this.shovels.add(new Shovel(x, y));
                     break;
                 case WATERING_CAN:
+                    this.wateringCans.add(new WateringCan(x, y));
                     break;
                 default:
                     break;
@@ -227,6 +242,19 @@ public class GameMap {
     public Fence[][] getFenceTiles() {
         return this.fenceTiles;
     }
+
+    public List<Fertilizer> getFertilizers() {
+        return fertilizers;
+    }
+
+    public List<WateringCan> getWateringCans() {
+        return wateringCans;
+    }
+
+    public List<Shovel> getShovels() {
+        return shovels;
+    }
+    
     // public Exit getExit(){
     // return this.exit;
     // }

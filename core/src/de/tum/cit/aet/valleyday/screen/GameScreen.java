@@ -1,5 +1,7 @@
 package de.tum.cit.aet.valleyday.screen;
 
+import javax.swing.SpinnerDateModel;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -12,6 +14,9 @@ import de.tum.cit.aet.valleyday.ValleyDayGame;
 import de.tum.cit.aet.valleyday.map.Debris;
 import de.tum.cit.aet.valleyday.map.Fence;
 import de.tum.cit.aet.valleyday.map.Flowers;
+import de.tum.cit.aet.valleyday.map.Fertilizer;
+import de.tum.cit.aet.valleyday.map.WateringCan;
+import de.tum.cit.aet.valleyday.map.Shovel;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.GameMap;
 
@@ -20,7 +25,7 @@ import de.tum.cit.aet.valleyday.map.GameMap;
  * It handles the game logic and rendering of the game elements.
  */
 public class GameScreen implements Screen {
-    
+
     /**
      * The size of a grid cell in pixels.
      * This allows us to think of coordinates in terms of square grid tiles
@@ -28,7 +33,7 @@ public class GameScreen implements Screen {
      * rather than absolute pixel coordinates.
      */
     public static final int TILE_SIZE_PX = 16;
-    
+
     /**
      * The scale of the game.
      * This is used to make everything in the game look bigger or smaller.
@@ -55,9 +60,10 @@ public class GameScreen implements Screen {
         this.mapCamera = new OrthographicCamera();
         this.mapCamera.setToOrtho(false);
     }
-    
+
     /**
      * The render method is called every frame to render the game.
+     * 
      * @param deltaTime The time in seconds since the last render.
      */
     @Override
@@ -66,26 +72,27 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
         }
-        
+
         // Clear the previous frame from the screen, or else the picture smears
         ScreenUtils.clear(Color.BLACK);
-        
+
         // Cap frame time to 250ms to prevent spiral of death
         float frameTime = Math.min(deltaTime, 0.250f);
-        
+
         // Update the map state
         map.tick(frameTime);
-        
+
         // Update the camera
         updateCamera();
-        
+
         // Render the map on the screen
         renderMap();
-        
+
         // Render the HUD on the screen
         hud.render();
+
     }
-    
+
     /**
      * Updates the camera to match the current state of the game.
      * Currently, this just centers the camera at the origin.
@@ -97,63 +104,97 @@ public class GameScreen implements Screen {
         // mapCamera.update(); // This is necessary to apply the changes
         float mapSize = 21 * TILE_SIZE_PX * SCALE;
         mapCamera.setToOrtho(false);
-        mapCamera.position.x = mapSize/2f;
-        mapCamera.position.y = mapSize/2f;
+        mapCamera.position.x = mapSize / 2f;
+        mapCamera.position.y = mapSize / 2f;
         mapCamera.update();
-}
-    
-    
+    }
+
     private void renderMap() {
-        // This configures the spriteBatch to use the camera's perspective when rendering
+        // This configures the spriteBatch to use the camera's perspective when
+        // rendering
         spriteBatch.setProjectionMatrix(mapCamera.combined);
-        
+
         // Start drawing
         spriteBatch.begin();
-        
-        // Render everything in the map here, in order from lowest to highest (later things appear on top)
-        // You may want to add a method to GameMap to return all the drawables in the correct order
+
+        // Render everything in the map here, in order from lowest to highest (later
+        // things appear on top)
+        // You may want to add a method to GameMap to return all the drawables in the
+        // correct order
         for (Flowers flowers : map.getFlowers()) {
             draw(spriteBatch, flowers);
 
         }
-        /**goes over each array of the map range and checks whether our saved coordinate is 
-        * not null(meaning there should be debris/fence), if so draws it
-                 * */
+        /**
+         * goes over each array of the map range and checks whether our saved coordinate
+         * is
+         * not null(meaning there should be debris/fence), if so draws it
+         */
         for (int x = 0; x < map.getDebrisTiles().length; x++) {
             for (int y = 0; y < map.getDebrisTiles()[0].length; y++) {
-        if (map.getDebrisTiles()[x][y] != null) draw(spriteBatch, map.getDebrisTiles()[x][y]);
-        if (map.getFenceTiles()[x][y] != null) draw(spriteBatch, map.getFenceTiles()[x][y]);
-    }
-}       
+                if (map.getDebrisTiles()[x][y] != null) {
+                    draw(spriteBatch, map.getDebrisTiles()[x][y]);
+                }
+                if (map.getFenceTiles()[x][y] != null) {
+                    draw(spriteBatch, map.getFenceTiles()[x][y]);
+                }
+            }
+        }
+
+        // render newly discovered tools
+        for (Fertilizer fertilizer : map.getFertilizers()) {
+            draw(spriteBatch, fertilizer);
+        }
+        for (WateringCan wateringCan : map.getWateringCans()) {
+            draw(spriteBatch, wateringCan);
+        }
+        for (Shovel shovel : map.getShovels()) {
+            draw(spriteBatch, shovel, 0.5f);
+        }
+
         draw(spriteBatch, map.getChest());
         draw(spriteBatch, map.getPlayer());
         draw(spriteBatch, map.getSnail());
-        
+
         // Finish drawing, i.e. send the drawn items to the graphics card
         spriteBatch.end();
     }
-    
+
     /**
      * Draws this object on the screen.
      * The texture will be scaled by the game scale and the tile size.
-     * This should only be called between spriteBatch.begin() and spriteBatch.end(), e.g. in the renderMap() method.
+     * This should only be called between spriteBatch.begin() and spriteBatch.end(),
+     * e.g. in the renderMap() method.
+     * 
      * @param spriteBatch The SpriteBatch to draw with.
      */
-    private static void draw(SpriteBatch spriteBatch, Drawable drawable) {
+    private static void draw(SpriteBatch spriteBatch, Drawable drawable){
+        draw(spriteBatch, drawable, 1.0f);
+    }
+    private static void draw(SpriteBatch spriteBatch, Drawable drawable, float scale) {
         TextureRegion texture = drawable.getCurrentAppearance();
         // Drawable coordinates are in tiles, so we need to scale them to pixels
         float x = drawable.getX() * TILE_SIZE_PX * SCALE;
         float y = drawable.getY() * TILE_SIZE_PX * SCALE;
         // Additionally scale everything by the game scale
-        float width = texture.getRegionWidth() * SCALE;
-        float height = texture.getRegionHeight() * SCALE;
+        float width = texture.getRegionWidth() * SCALE * scale;
+        float height = texture.getRegionHeight() * SCALE * scale;
+
+        // centering cause it looked awkward
+        if (scale != 1.0f) {
+            float fullTileSize = TILE_SIZE_PX * SCALE;
+            x += (fullTileSize - width) / 2;
+            y += (fullTileSize - height) / 2;
+        }
+
         spriteBatch.draw(texture, x, y, width, height);
     }
-    
+
     /**
      * Called when the window is resized.
      * This is where the camera is updated to match the new window size.
-     * @param width The new window width.
+     * 
+     * @param width  The new window width.
      * @param height The new window height.
      */
     @Override
