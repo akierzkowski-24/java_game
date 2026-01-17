@@ -56,7 +56,7 @@ public class GameMap {
 
     private final Snail snail;
 
-    private final Exit exit;
+    //private final Exit exit;
 
 
 
@@ -79,7 +79,7 @@ public class GameMap {
         this.debrisTiles = null;
         blueprint = null;
         this.fenceTiles = null;
-        this.exit = null;
+        //this.exit = null;
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
                 this.flowers[i][j] = new Flowers(i, j);
@@ -97,7 +97,7 @@ public class GameMap {
     if (start == null) {
         throw new IllegalStateException("Entrance does not exists");
     }
-    this.exit = new Exit(world,blueprint.getExit().getX(),blueprint.getExit().getY());
+    //this.exit = new Exit(world,blueprint.getExit().getX(),blueprint.getExit().getY());
 
     this.player = new Player(this.world, start.getX(), start.getY());
     this.chest = new Chest(world, start.getX() + 1, start.getY());
@@ -111,7 +111,8 @@ public class GameMap {
 
     //Sets true to only the positions where there are debris and fences according to .properties
     for(Position p : blueprint.getDebris()) {
-        debrisTiles[p.getX()][p.getY()] = new Debris(p.getX(), p.getY());
+        ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
+        debrisTiles[p.getX()][p.getY()] = new Debris(p.getX(), p.getY(), item);
         
     }
     for(Position p : blueprint.getFences()) {
@@ -139,6 +140,13 @@ public class GameMap {
         this.snail.tick(frameTime);
 
         snail.animalShooCheck();
+
+        // Inside GameMap.tick
+        if (this.player.isRemovingDebris()) {
+            Position target = this.player.facingTile();
+            System.out.println("Trying to remove debris at: " + target.getX() + ", " + target.getY());
+            interactWithDebris(target);
+        }
     
 
         doPhysicsStep(frameTime);
@@ -157,6 +165,18 @@ public class GameMap {
             this.world.step(TIME_STEP, VELOCITY_ITERATIONS, POSITION_ITERATIONS);
             this.physicsTime -= TIME_STEP;
         }
+    }
+
+    public void interactWithDebris(Position pos){
+        int x = pos.getX();
+        int y = pos.getY();
+
+        //check if there is anything to remove at all
+        if (debrisTiles[x][y] == null){
+            return; //there was nothing
+        }
+
+        debrisTiles[x][y] = null;
     }
     
     /** Returns the player on the map. */
@@ -186,9 +206,9 @@ public class GameMap {
     public Fence[][] getFenceTiles(){
         return this.fenceTiles;
     }
-    public Exit getExit(){
-        return this.exit;
-    }
+    //public Exit getExit(){
+      //  return this.exit;
+    //}
 
 
 }

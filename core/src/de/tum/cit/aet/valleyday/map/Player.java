@@ -8,6 +8,8 @@ import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
+import de.tum.cit.aet.valleyday.screen.GameScreen;
+import de.tum.cit.aet.valleyday.map.GameMap;
 
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
@@ -128,7 +130,6 @@ public class Player implements Drawable {
         isRemovingDebris = Gdx.input.isKeyPressed(Input.Keys.D);
         isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
         isShooing = Gdx.input.isKeyPressed(Input.Keys.S);
-
         
 
         if (isRemovingDebris || isHarvesting) {
@@ -250,6 +251,28 @@ public class Player implements Drawable {
                 return Animations.CHARACTER_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
         }
 
+    }   
+
+
+    // Returns the position of the file the player is actually facing (for context actions)
+    public Position facingTile(){
+        // added rounding due to wrong approximations before
+        int currentX = Math.round(this.getX());
+        int currentY = Math.round(this.getY());
+
+        switch (facingDirection) {
+            case UP:
+                return new Position(currentX, currentY + 1);
+            case DOWN:
+                return new Position(currentX, currentY - 1);
+            case LEFT:
+                return new Position(currentX - 1, currentY);
+            case RIGHT:
+                return new Position(currentX + 1, currentY);
+            default:
+                return new Position(currentX, currentY);
+            
+        }
     }
 
     @Override
@@ -289,6 +312,11 @@ public class Player implements Drawable {
     public int getRIGHT() {
         return RIGHT;
     }
+
+    public boolean isRemovingDebris() {
+        return isRemovingDebris;
+    }
+    
 
 
     

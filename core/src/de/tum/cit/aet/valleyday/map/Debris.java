@@ -15,10 +15,12 @@ public class Debris implements Drawable {
 
     private final int x;
     private final int y; 
+    private final ItemUnderDebris itemUnderDebris;
     
-    public Debris(int x, int y) {
+    public Debris(int x, int y, ItemUnderDebris itemUnderDebris) {
         this.x = x;
         this.y = y;
+        this.itemUnderDebris = itemUnderDebris;
     }
 
     
@@ -28,6 +30,7 @@ public class Debris implements Drawable {
         return Textures.DEBRIS;
     }
     
+    
     @Override
     public float getX() {
         return x;
@@ -36,5 +39,9 @@ public class Debris implements Drawable {
     @Override
     public float getY() {
         return y;
+    }
+
+    public ItemUnderDebris getItemUnderDebris() {
+        return itemUnderDebris;
     }    
 }
