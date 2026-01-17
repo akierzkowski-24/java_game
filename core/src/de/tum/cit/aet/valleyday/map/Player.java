@@ -41,6 +41,8 @@ public class Player implements Drawable {
 
     // State checkers
     private boolean isRemovingDebris = false;
+    private float debrisTimer = 0f; 
+    private static final float DEBRIS_REMOVAL_TIME = 1.0f; // 1 second threshold
     private boolean isAKeyPressed = false;
     private boolean isShooing = false;
     private boolean isWalking = false;
@@ -112,7 +114,7 @@ public class Player implements Drawable {
          */
 
         // Check Inputs
-        handleInput(velocity);
+        handleInput(velocity, frameTime);
 
         // Physics
         this.hitbox.setLinearVelocity(velocity);
@@ -124,15 +126,26 @@ public class Player implements Drawable {
 
     }
 
-    public void handleInput(Vector2 velocity) {
+    public void handleInput(Vector2 velocity, float frameTime) {
 
         // Skips the functions and checks if a key has been pressed
-        isRemovingDebris = Gdx.input.isKeyPressed(Input.Keys.D);
+        //isRemovingDebris = Gdx.input.isKeyPressed(Input.Keys.D);
         isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
         isShooing = Gdx.input.isKeyPressed(Input.Keys.S);
         
+        if(Gdx.input.isKeyPressed(Input.Keys.D)){
+            debrisTimer += frameTime;
+            if (debrisTimer >= DEBRIS_REMOVAL_TIME){
+                isRemovingDebris = true;
+                debrisTimer = 0f;
+            }
+        }
+        else{
+            debrisTimer = 0f;
+            isRemovingDebris = false;
+        }
 
-        if (isRemovingDebris || isHarvesting) {
+        if (Gdx.input.isKeyPressed(Input.Keys.D) || isHarvesting) {
             velocity.set(0, 0);
             isWalking = false;
             return; // Exit method early so arrow keys are ignored
@@ -176,13 +189,14 @@ public class Player implements Drawable {
      */
     @Override
     public TextureRegion getCurrentAppearance() {
+        boolean isInteracting = Gdx.input.isKeyPressed(Input.Keys.D);
 
         // We check the direction the character is facing/last faced
         switch (facingDirection) {
 
             
             case UP:
-                if (isRemovingDebris) {
+                if (isInteracting) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_UP.getKeyFrame(this.elapsedTime, false);
                 } else if (isHarvesting) {
                     return Animations.CHARACTER_CONTEXT_ACTION_UP.getKeyFrame(this.elapsedTime, false);
@@ -200,7 +214,7 @@ public class Player implements Drawable {
                 return Animations.CHARACTER_STANDING_UP.getKeyFrame(this.elapsedTime, false);
 
             case DOWN:
-                if (isRemovingDebris) {
+                if (isInteracting) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_DOWN.getKeyFrame(this.elapsedTime, false);
                 } else if (isHarvesting) {
                     return Animations.CHARACTER_CONTEXT_ACTION_DOWN.getKeyFrame(this.elapsedTime, false);
@@ -215,7 +229,7 @@ public class Player implements Drawable {
                 }
                 return Animations.CHARACTER_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
             case LEFT:
-                if (isRemovingDebris) {
+                if (isInteracting) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_LEFT.getKeyFrame(this.elapsedTime, false);
                 } else if (isHarvesting) {
                     return Animations.CHARACTER_CONTEXT_ACTION_LEFT.getKeyFrame(this.elapsedTime, false);
@@ -231,7 +245,7 @@ public class Player implements Drawable {
                 }
                 return Animations.CHARACTER_STANDING_LEFT.getKeyFrame(this.elapsedTime, false);
             case RIGHT:
-                if (isRemovingDebris) {
+                if (isInteracting) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_RIGHT.getKeyFrame(this.elapsedTime, false);
 
                 } else if (isHarvesting) {
