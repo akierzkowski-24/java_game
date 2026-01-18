@@ -98,14 +98,12 @@ public class GameScreen implements Screen {
      * Currently, this just centers the camera at the origin.
      */
     private void updateCamera() {
-        // mapCamera.setToOrtho(false);
-        // mapCamera.position.x = 3.5f * TILE_SIZE_PX * SCALE;
-        // mapCamera.position.y = 3.5f * TILE_SIZE_PX * SCALE;
-        // mapCamera.update(); // This is necessary to apply the changes
-        float mapSize = 21 * TILE_SIZE_PX * SCALE;
+         /** Camera is now following player's position 
+          * and is centering on the tile
+          */
         mapCamera.setToOrtho(false);
-        mapCamera.position.x = mapSize / 2f;
-        mapCamera.position.y = mapSize / 2f;
+        mapCamera.position.x = (map.getPlayer().getX() + 0.5f) * TILE_SIZE_PX * SCALE;
+        mapCamera.position.y = (map.getPlayer().getY() + 0.5f )* TILE_SIZE_PX * SCALE;
         mapCamera.update();
     }
 
@@ -154,7 +152,8 @@ public class GameScreen implements Screen {
 
         draw(spriteBatch, map.getChest());
         draw(spriteBatch, map.getPlayer());
-        draw(spriteBatch, map.getSnail());
+        // Draws the snail scaled down
+        draw(spriteBatch, map.getSnail(), 0.50f);
 
         // Finish drawing, i.e. send the drawn items to the graphics card
         spriteBatch.end();

@@ -128,8 +128,8 @@ public abstract class Animal implements Drawable {
     // Makes the Snail move in random direction every 1.3 seconds
     public void tick(float frameTime) {
         this.elapsedTime += frameTime;
-
-        if (elapsedTime >= 1.3) {
+        // Makes the shooed animal move faster than usual
+        if (goDirection != 0 && elapsedTime >= 0.4) {
             // moves to the set direction from shooing
             switch (goDirection) {
                 case 1:
@@ -149,15 +149,17 @@ public abstract class Animal implements Drawable {
                     elapsedTime = 0;
                     return;
 
-            }
-
-            if (Math.abs((int) player.getX() - x) + Math.abs((int) player.getY() - y) < 9) {
+            }}
+            if (elapsedTime >= 1.3) {
+                if (Math.abs((int) player.getX() - x) + Math.abs((int) player.getY() - y) < 9) {
                 moveTowardsPlayer();
             } else {
                 moveRandomDirection();
             }
             elapsedTime = 0;
-        }
+            }
+
+
 
     }
 
