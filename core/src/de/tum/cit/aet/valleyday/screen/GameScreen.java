@@ -15,6 +15,7 @@ import de.tum.cit.aet.valleyday.map.Debris;
 import de.tum.cit.aet.valleyday.map.Fence;
 import de.tum.cit.aet.valleyday.map.Flowers;
 import de.tum.cit.aet.valleyday.map.Fertilizer;
+import de.tum.cit.aet.valleyday.map.Exit;
 import de.tum.cit.aet.valleyday.map.WateringCan;
 import de.tum.cit.aet.valleyday.map.Shovel;
 import de.tum.cit.aet.valleyday.texture.Drawable;
@@ -149,7 +150,12 @@ public class GameScreen implements Screen {
         for (Shovel shovel : map.getShovels()) {
             draw(spriteBatch, shovel, 0.5f);
         }
+                
+        for (Exit exit : map.getExits()) {
+            draw(spriteBatch, exit, 0.5f);
+        }
 
+        //(spriteBatch, map.getExit(), 0.5f);
         draw(spriteBatch, map.getChest());
         draw(spriteBatch, map.getPlayer());
         // Draws the snail scaled down

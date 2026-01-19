@@ -61,8 +61,6 @@ public class GameMap {
 
     private final Snail snail;
 
-    // private final Exit exit;
-
     // debris tiles array contains positions of debrises on X x Y
     private Debris[][] debrisTiles;
     // fence tiles array contains positions of fences on X x Y
@@ -72,6 +70,7 @@ public class GameMap {
     private final List<Fertilizer> fertilizers = new ArrayList<>();
     private final List<WateringCan> wateringCans = new ArrayList<>();
     private final List<Shovel> shovels = new ArrayList<>();
+    private final List<Exit> exits = new ArrayList<>();
 
     public GameMap(ValleyDayGame game) {
         this.game = game;
@@ -87,7 +86,6 @@ public class GameMap {
         this.debrisTiles = null;
         blueprint = null;
         this.fenceTiles = null;
-        // this.exit = null;
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
                 this.flowers[i][j] = new Flowers(i, j);
@@ -109,8 +107,6 @@ public class GameMap {
         if (start == null) {
             throw new IllegalStateException("Entrance does not exists");
         }
-        // this.exit = new
-        // Exit(world,blueprint.getExit().getX(),blueprint.getExit().getY());
 
         this.player = new Player(this.world, start.getX(), start.getY());
         this.chest = new Chest(world, start.getX() + 1, start.getY());
@@ -196,6 +192,7 @@ public class GameMap {
         if (item != null) {
             switch (item) {
                 case EXIT:
+                    this.exits.add(new Exit(x, y));
                     break;
                 case FERTILIZER:
                     this.fertilizers.add(new Fertilizer(x, y));
@@ -254,9 +251,10 @@ public class GameMap {
     public List<Shovel> getShovels() {
         return shovels;
     }
+    public List<Exit> getExits() {
+        return exits;
+    }
     
-    // public Exit getExit(){
-    // return this.exit;
-    // }
+
 
 }
