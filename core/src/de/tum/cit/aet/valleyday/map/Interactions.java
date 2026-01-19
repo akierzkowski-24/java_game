@@ -1,7 +1,5 @@
 package de.tum.cit.aet.valleyday.map;
 
-import com.badlogic.gdx.graphics.g3d.particles.values.PointSpawnShapeValue;
-
 public class Interactions {
     
     public static void update(GameMap map, float deltaTime){

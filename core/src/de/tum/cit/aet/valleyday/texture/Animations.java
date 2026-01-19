@@ -1,7 +1,5 @@
 package de.tum.cit.aet.valleyday.texture;
 
-import javax.swing.SpinnerDateModel;
-
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -161,6 +159,14 @@ public class Animations {
                         SpriteSheet.CHARACTER.at(1, 6),
                         SpriteSheet.CHARACTER.at(1, 7),
                         SpriteSheet.CHARACTER.at(1, 8));
+
+
+        // public static final TextureRegion BIRDY = SpriteSheet.CREATURES.at(14, 3);
+
+        // The animation for the bird to flap its wings
+        public static final Animation<TextureRegion> BIRDY_FLYING = new Animation<>(0.4f,
+                        SpriteSheet.CREATURES.at(14, 3),
+                        SpriteSheet.CREATURES.at(14, 4));
 
         /*
          * public static final Animation<TextureRegion>

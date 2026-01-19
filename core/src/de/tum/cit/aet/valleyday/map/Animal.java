@@ -1,17 +1,13 @@
 package de.tum.cit.aet.valleyday.map;
 
-import java.util.Random;
-
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
 
 import de.tum.cit.aet.valleyday.texture.Drawable;
-import de.tum.cit.aet.valleyday.texture.Textures;
 
 public abstract class Animal implements Drawable {
     private int x;
     private int y;
-    private float elapsedTime;
+    public float elapsedTime;
     Player player;
     // checks if the snail is alive
     private boolean isAlive;
@@ -206,6 +202,7 @@ public abstract class Animal implements Drawable {
 
     @Override
     public abstract TextureRegion getCurrentAppearance();
+    
 
     @Override
     public float getX() {

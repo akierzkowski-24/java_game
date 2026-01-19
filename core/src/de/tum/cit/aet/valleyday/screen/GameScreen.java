@@ -1,7 +1,5 @@
 package de.tum.cit.aet.valleyday.screen;
 
-import javax.swing.SpinnerDateModel;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -10,16 +8,15 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
+
 import de.tum.cit.aet.valleyday.ValleyDayGame;
-import de.tum.cit.aet.valleyday.map.Debris;
-import de.tum.cit.aet.valleyday.map.Fence;
-import de.tum.cit.aet.valleyday.map.Flowers;
-import de.tum.cit.aet.valleyday.map.Fertilizer;
 import de.tum.cit.aet.valleyday.map.Exit;
-import de.tum.cit.aet.valleyday.map.WateringCan;
-import de.tum.cit.aet.valleyday.map.Shovel;
-import de.tum.cit.aet.valleyday.texture.Drawable;
+import de.tum.cit.aet.valleyday.map.Fertilizer;
+import de.tum.cit.aet.valleyday.map.Flowers;
 import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.map.Shovel;
+import de.tum.cit.aet.valleyday.map.WateringCan;
+import de.tum.cit.aet.valleyday.texture.Drawable;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -160,6 +157,7 @@ public class GameScreen implements Screen {
         draw(spriteBatch, map.getPlayer());
         // Draws the snail scaled down
         draw(spriteBatch, map.getSnail(), 0.50f);
+        draw(spriteBatch, map.getBirdy());
 
         // Finish drawing, i.e. send the drawn items to the graphics card
         spriteBatch.end();

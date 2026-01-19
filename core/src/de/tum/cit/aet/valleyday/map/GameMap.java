@@ -1,15 +1,14 @@
 package de.tum.cit.aet.valleyday.map;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
-import de.tum.cit.aet.valleyday.ValleyDayGame;
-import de.tum.cit.aet.valleyday.map.MapBlueprint;
-import de.tum.cit.aet.valleyday.map.Position;
-import java.util.ArrayList;
 
-import java.util.Arrays;
-import java.util.List;
+import de.tum.cit.aet.valleyday.ValleyDayGame;
 
 /**
  * Represents the game map.
@@ -60,6 +59,7 @@ public class GameMap {
     private final MapBlueprint blueprint;
 
     private final Snail snail;
+    private final Birdy birdy;
 
     // debris tiles array contains positions of debrises on X x Y
     private Debris[][] debrisTiles;
@@ -85,6 +85,7 @@ public class GameMap {
         this.snail = new Snail(3, 5, player);
         this.debrisTiles = null;
         blueprint = null;
+        this.birdy = null;
         this.fenceTiles = null;
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
@@ -111,6 +112,7 @@ public class GameMap {
         this.player = new Player(this.world, start.getX(), start.getY());
         this.chest = new Chest(world, start.getX() + 1, start.getY());
         this.snail = new Snail(3, 5, player);
+        this.birdy = new Birdy(10, 10, player);
 
         int w = blueprint.getWidth();
         int h = blueprint.getHeight();
@@ -147,8 +149,11 @@ public class GameMap {
         this.player.tick(frameTime);
 
         this.snail.tick(frameTime);
+        this.birdy.tick(frameTime);
+        
 
         snail.animalShooCheck();
+        birdy.animalShooCheck();
 
         // Inside GameMap.tick
         if (this.player.isRemovingDebris()) {
@@ -253,6 +258,10 @@ public class GameMap {
     }
     public List<Exit> getExits() {
         return exits;
+    }
+
+    public Birdy getBirdy() {
+        return birdy;
     }
     
 
