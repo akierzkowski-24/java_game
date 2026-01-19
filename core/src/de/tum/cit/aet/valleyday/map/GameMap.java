@@ -53,6 +53,7 @@ public class GameMap {
     private final Player player;
 
     private final Chest chest;
+    private final Crop crop;
 
     private final Flowers[][] flowers;
     // The map blueprint
@@ -89,6 +90,7 @@ public class GameMap {
         this.birdy = null;
         this.fenceTiles = null;
         this.chicken = null;
+        this.crop = null;
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
                 this.flowers[i][j] = new Flowers(i, j);
@@ -116,6 +118,7 @@ public class GameMap {
         this.snail = new Snail(3, 5, player);
         this.birdy = new Birdy(10, 10, player);
         this.chicken = new Chicken(6, 9, player);
+        this.crop = new Carrot(4, 3);
 
         int w = blueprint.getWidth();
         int h = blueprint.getHeight();
@@ -154,6 +157,7 @@ public class GameMap {
         this.snail.tick(frameTime);
         this.birdy.tick(frameTime);
         this.chicken.tick(frameTime);
+        this.crop.tick(frameTime);
         
 
         snail.animalShooCheck();
@@ -270,6 +274,9 @@ public class GameMap {
     }
     public Chicken getChicken() {
         return chicken;
+    }
+    public Crop getCrop() {
+        return crop;
     }
     
 

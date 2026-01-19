@@ -22,6 +22,17 @@ public class Textures {
     public static final TextureRegion WATERING_CAN = SpriteSheet.BASICS.at(2, 11);
     public static final TextureRegion FERTILIZER = SpriteSheet.FERTILIZER.at(1, 1);
     private static final TextureRegion SHOVEL_TOP_PART = SpriteSheet.BASICS.at(2, 6);
+
+    public static final TextureRegion[] CARROT_STAGES = {
+        SpriteSheet.BASICS.at(6, 9),
+        SpriteSheet.BASICS.at(5, 9),
+        SpriteSheet.BASICS.at(4, 9)
+        // SpriteSheet.FARM_THINGS.at(4, 24),
+        // SpriteSheet.FARM_THINGS.at(1, 24),
+        // SpriteSheet.FARM_THINGS.at(2, 24),
+        // SpriteSheet.FARM_THINGS.at(3, 24),
+        // SpriteSheet.FARM_THINGS.at(4, 24)
+    };
     
 
     // creating a whole region

@@ -159,6 +159,7 @@ public class GameScreen implements Screen {
         draw(spriteBatch, map.getSnail(), 0.50f);
         draw(spriteBatch, map.getBirdy());
         draw(spriteBatch, map.getChicken());
+        draw(spriteBatch, map.getCrop());
 
 
         // Finish drawing, i.e. send the drawn items to the graphics card
