@@ -84,7 +84,7 @@ public class GameMap {
         // Create flowers in a 7x7 grid
         this.flowers = new Flowers[7][7];
         // just leave blueprint null here
-        this.snail = new Snail(3, 5, player);
+        this.snail = new Snail(world, 3, 5, player);
         this.debrisTiles = null;
         blueprint = null;
         this.birdy = null;
@@ -115,9 +115,9 @@ public class GameMap {
 
         this.player = new Player(this.world, start.getX(), start.getY());
         this.chest = new Chest(world, start.getX() + 1, start.getY());
-        this.snail = new Snail(3, 5, player);
-        this.birdy = new Birdy(10, 10, player);
-        this.chicken = new Chicken(6, 9, player);
+        this.snail = new Snail(this.world, 3, 5, player);
+        this.birdy = new Birdy(this.world, 10, 10, player);
+        this.chicken = new Chicken(this.world, 6, 9, player);
         this.crop = new Carrot(4, 3);
 
         int w = blueprint.getWidth();
@@ -154,9 +154,9 @@ public class GameMap {
     public void tick(float frameTime) {
         this.player.tick(frameTime);
 
-        this.snail.tick(frameTime);
-        this.birdy.tick(frameTime);
-        this.chicken.tick(frameTime);
+        this.snail.tick(frameTime,this);
+        this.birdy.tick(frameTime,this);
+        this.chicken.tick(frameTime,this);
         this.crop.tick(frameTime);
         
 
@@ -224,6 +224,21 @@ public class GameMap {
 
         debrisTiles[x][y] = null;
     }
+
+    // Checks whether the following tile has animal on it
+    public boolean isAnimalOnTile(int x, int y, Animal self) {
+        if (snail != null && snail != self &&
+            Math.round(snail.getX()) == x && Math.round(snail.getY()) == y) return true;
+
+        if (birdy != null && birdy != self &&
+            Math.round(birdy.getX()) == x && Math.round(birdy.getY()) == y) return true;
+
+        if (chicken != null && chicken != self &&
+            Math.round(chicken.getX()) == x && Math.round(chicken.getY()) == y) return true;
+
+        return false;
+    }
+
 
     /** Returns the player on the map. */
     public Player getPlayer() {
