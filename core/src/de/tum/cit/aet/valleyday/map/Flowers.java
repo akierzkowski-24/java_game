@@ -1,36 +1,27 @@
 package de.tum.cit.aet.valleyday.map;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import de.tum.cit.aet.valleyday.texture.Drawable;
+
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
- * Flowers are a static object without any special properties.
- * They do not have a hitbox, so the player does not collide with them.
- * They are purely decorative and serve as a nice floor decoration.
+ * flowers are a static object in the background
  */
-public class Flowers implements Drawable {
-    
-    private final int x;
-    private final int y;
-    
-    public Flowers(int x, int y) {
-        this.x = x;
-        this.y = y;
+public class Flowers extends GeneralObject {
+
+    /**
+     * Create flowers at the given position.
+     * 
+     * @param x     The X position.
+     * @param y     The Y position.
+     */
+    public Flowers(float x, float y) {
+        super(x, y);
     }
-    
+
     @Override
     public TextureRegion getCurrentAppearance() {
         return Textures.FLOWERS;
     }
-    
-    @Override
-    public float getX() {
-        return x;
-    }
-    
-    @Override
-    public float getY() {
-        return y;
-    }
+
 }
