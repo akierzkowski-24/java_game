@@ -164,9 +164,29 @@ public class Animations {
         // public static final TextureRegion BIRDY = SpriteSheet.CREATURES.at(14, 3);
 
         // The animation for the bird to flap its wings
-        public static final Animation<TextureRegion> BIRDY_FLYING = new Animation<>(0.4f,
+        public static final Animation<TextureRegion> BIRDY_FLYING = new Animation<>(0.41f,
                         SpriteSheet.CREATURES.at(14, 3),
                         SpriteSheet.CREATURES.at(14, 4));
+
+        public static final Animation<TextureRegion> CHICKEN_WALKING = new Animation<>(0.41f,
+                        SpriteSheet.FARM_THINGS.at(1, 1),
+                        SpriteSheet.FARM_THINGS.at(1, 2),
+                        SpriteSheet.FARM_THINGS.at(1, 3)
+                );
+
+        public static final Animation<TextureRegion> CHICKEN_RUNNING = new Animation<>(0.2f,
+                        SpriteSheet.FARM_THINGS.at(3, 1),
+                        SpriteSheet.FARM_THINGS.at(3, 2),
+                        SpriteSheet.FARM_THINGS.at(3, 3)
+                );
+        
+        public static final Animation<TextureRegion> CHICKEN_EAT_CROPS = new Animation<>(0.7f,
+                        SpriteSheet.FARM_THINGS.at(2, 1),
+                        SpriteSheet.FARM_THINGS.at(2, 2),
+                        SpriteSheet.FARM_THINGS.at(2, 3)
+                );
+
+                        
 
         /*
          * public static final Animation<TextureRegion>

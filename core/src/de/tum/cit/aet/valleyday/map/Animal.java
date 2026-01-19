@@ -40,8 +40,8 @@ public abstract class Animal implements Drawable {
     }
 
     public void moveTowardsPlayer() {
-        float x_distance = (int) player.getX() - x;
-        float y_distance = (int) player.getY() - y;
+        float x_distance = player.currentPosition().getX() - x;
+        float y_distance = player.currentPosition().getY() - y;
         if (x_distance > 0 && y_distance > 0) {
             if (Math.abs(x_distance) > Math.abs(y_distance)) {
                 x++;
@@ -147,7 +147,7 @@ public abstract class Animal implements Drawable {
 
             }}
             if (elapsedTime >= 1.3) {
-                if (Math.abs((int) player.getX() - x) + Math.abs((int) player.getY() - y) < 9) {
+                if (Math.abs(player.currentPosition().getX() - x) + Math.abs(player.currentPosition().getY() - y) < 9) {
                 moveTowardsPlayer();
             } else {
                 moveRandomDirection();
@@ -163,22 +163,6 @@ public abstract class Animal implements Drawable {
     // flees after beeing shoed
     public void animalShooCheck() {
         if (this.isAlive) {
-            // if (this.player.isShooing()) {
-            // we check if there is 1 tile distance for the shooing spot between player and
-            // the animal
-            /*
-             * int checkX = (int) player.getX();
-             * int checkY = (int) player.getY();
-             * if (player.getFacingDirection() == player.getRIGHT()) {
-             * checkX++;
-             * } else if (player.getFacingDirection() == player.getLEFT()) {
-             * checkX--;
-             * } else if (player.getFacingDirection() == player.getUP()) {
-             * checkY++;
-             * } else if (player.getFacingDirection() == player.getDOWN()) {
-             * checkY--;
-             * }
-             */
             // if the animal is on the tile that is being shooed we setAlive to false
             if (player.isShooing() && player.facingTile().equals(new Position(
                     Math.round(this.getX()), Math.round(this.getY())))) {
