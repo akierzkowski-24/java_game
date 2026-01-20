@@ -1,25 +1,36 @@
-package de.tum.cit.aet.valleyday.map;
+package de.tum.cit.aet.valleyday.map.elementOfMap;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.physics.box2d.Body;
-import com.badlogic.gdx.physics.box2d.BodyDef;
-import com.badlogic.gdx.physics.box2d.PolygonShape;
-import com.badlogic.gdx.physics.box2d.World;
-
+import com.badlogic.gdx.physics.box2d.*;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
-public class Fence implements Drawable {
-
-    private final int x;
-    private final int y;
+/**
+ * A chest is a static object with a hitbox, so the player cannot walk through it.
+ */
+public class Chest implements Drawable {
     
-    public Fence(World world, int x, int y) {
+    // We would normally get the position from the hitbox, but since we don't need to move the chest, we can store the position directly.
+    private final float x;
+    private final float y;
+    
+    /**
+     * Create a chest at the given position.
+     * @param world The Box2D world to add the chest's hitbox to.
+     * @param x The X position.
+     * @param y The Y position.
+     */
+    public Chest(World world, float x, float y) {
         this.x = x;
         this.y = y;
+        // Since the hitbox never moves, and we never need to change it, we don't need to store a reference to it.
         createHitbox(world);
     }
-
+    
+    /**
+     * Create a Box2D body for the chest.
+     * @param world The Box2D world to add the body to.
+     */
     private void createHitbox(World world) {
         // BodyDef is like a blueprint for the movement properties of the body.
         BodyDef bodyDef = new BodyDef();
@@ -42,29 +53,9 @@ public class Fence implements Drawable {
         body.setUserData(this);
     }
     
-    
     @Override
     public TextureRegion getCurrentAppearance() {
-        if (x == 0 && y == 0) {
-            return Textures.FENCE_BL;
-        }
-        if (x == 0 && y == 20 ) {
-            return Textures.FENCE_TL;
-        }
-        if (x == 20 && y == 20 ) {
-            return Textures.FENCE_TR;
-        }
-        if (x == 20 && y == 0 ) {
-            return Textures.FENCE_BR;
-        }
-        if (x == 20) {
-            return Textures.FENCE_MR;
-        }
-        if (x == 0) {
-            return Textures.FENCE_ML;
-        }
-
-        return Textures.FENCE_MM;
+        return Textures.CHEST;
     }
     
     @Override
@@ -75,5 +66,5 @@ public class Fence implements Drawable {
     @Override
     public float getY() {
         return y;
-    }    
+    }
 }

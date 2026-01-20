@@ -9,6 +9,21 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.map.animals.Animal;
+import de.tum.cit.aet.valleyday.map.animals.Birdy;
+import de.tum.cit.aet.valleyday.map.animals.Chicken;
+import de.tum.cit.aet.valleyday.map.animals.Snail;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Chest;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Flowers;
+import de.tum.cit.aet.valleyday.map.item.Carrot;
+import de.tum.cit.aet.valleyday.map.item.Crop;
+import de.tum.cit.aet.valleyday.map.item.Fertilizer;
+import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
+import de.tum.cit.aet.valleyday.map.item.Shovel;
+import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
 /**
  * Represents the game map.
@@ -62,13 +77,14 @@ public class GameMap {
     private final Snail snail;
     private final Birdy birdy;
     private final Chicken chicken;
+    private final List<Animal> animals = new ArrayList<>();
 
     // debris tiles array contains positions of debrises on X x Y
     private Debris[][] debrisTiles;
     // fence tiles array contains positions of fences on X x Y
     private Fence[][] fenceTiles;
 
-    //lists containing items under debris (not visible at first)
+    // lists containing items under debris (not visible at first)
     private final List<Fertilizer> fertilizers = new ArrayList<>();
     private final List<WateringCan> wateringCans = new ArrayList<>();
     private final List<Shovel> shovels = new ArrayList<>();
@@ -91,6 +107,9 @@ public class GameMap {
         this.fenceTiles = null;
         this.chicken = null;
         this.crop = null;
+        if (this.snail != null)
+            this.animals.add(this.snail);
+
         for (int i = 0; i < flowers.length; i++) {
             for (int j = 0; j < flowers[i].length; j++) {
                 this.flowers[i][j] = new Flowers(i, j);
@@ -103,14 +122,14 @@ public class GameMap {
         this.game = game;
         this.world = new World(Vector2.Zero, true);
         this.blueprint = blueprint;
-        System.out.println("--- DEBUG: Hidden Items Locations ---");
+        System.out.println("--- Hidden Items Locations ---");
         blueprint.getItemsUnderDebris().forEach((position, item) -> {
             System.out.println("Item: " + item + " located at X: " + position.getX() + ", Y: " + position.getY());
         });
 
         Position start = blueprint.getEntrance();
         if (start == null) {
-            throw new IllegalStateException("Entrance does not exists");
+            throw new IllegalStateException("Entrance does not exist");
         }
 
         this.player = new Player(this.world, start.getX(), start.getY());
@@ -118,6 +137,12 @@ public class GameMap {
         this.snail = new Snail(this.world, 3, 5, player);
         this.birdy = new Birdy(this.world, 10, 10, player);
         this.chicken = new Chicken(this.world, 6, 9, player);
+        if (this.snail != null)
+            this.animals.add(this.snail);
+        if (this.birdy != null)
+            this.animals.add(this.birdy);
+        if (this.chicken != null)
+            this.animals.add(this.chicken);
         this.crop = new Carrot(4, 3);
 
         int w = blueprint.getWidth();
@@ -153,16 +178,19 @@ public class GameMap {
      */
     public void tick(float frameTime) {
         this.player.tick(frameTime);
-
-        this.snail.tick(frameTime,this);
-        this.birdy.tick(frameTime,this);
-        this.chicken.tick(frameTime,this);
         this.crop.tick(frameTime);
-        
 
-        snail.animalShooCheck();
-        birdy.animalShooCheck();
-        chicken.animalShooCheck();
+        for (Animal animal : animals) {
+
+            animal.tick(frameTime, this);
+            animal.animalShooCheck();
+
+           // if collide change the flag
+            if (isColliding(player, animal)) {
+                System.out.println("Collision with " + animal.getClass().getSimpleName());
+                player.setEncounteredAnimal(true);
+            }
+        }
 
         // Inside GameMap.tick
         if (this.player.isRemovingDebris()) {
@@ -190,6 +218,24 @@ public class GameMap {
         }
     }
 
+    /**
+     * Checks if player and animal are colliding based on their radii.
+     * Player radius ~0.3f, Animal radius ~0.48f. Sum ~0.78f.
+     */
+    private boolean isColliding(Player p, Animal a) {
+        if (!a.isAlive())
+            return false; // Don't collide with dead animals
+
+        float dx = p.getX() - a.getX();
+        float dy = p.getY() - a.getY();
+
+        float distSquared = dx * dx + dy * dy;
+
+        // the radius of the player is 0.3 and animal 0.48 -> square ~ 0.6
+        float collisionThresholdSquared = 0.6f;
+
+        return distSquared < collisionThresholdSquared;
+    }
 
     public void interactWithDebris(Position pos) {
         int x = pos.getX();
@@ -227,33 +273,39 @@ public class GameMap {
 
     // Checks whether the following tile has animal on it
     public boolean isAnimalOnTile(int x, int y, Animal self) {
-        if (snail != null && snail != self &&   
-            Math.round(snail.getX()) == x && Math.round(snail.getY()) == y){
-                return true;}
+        if (snail != null && snail != self &&
+                Math.round(snail.getX()) == x && Math.round(snail.getY()) == y) {
+            return true;
+        }
 
         if (birdy != null && birdy != self &&
-            Math.round(birdy.getX()) == x && Math.round(birdy.getY()) == y) return true;
+                Math.round(birdy.getX()) == x && Math.round(birdy.getY()) == y)
+            return true;
 
         if (chicken != null && chicken != self &&
-            Math.round(chicken.getX()) == x && Math.round(chicken.getY()) == y) return true;
+                Math.round(chicken.getX()) == x && Math.round(chicken.getY()) == y)
+            return true;
 
         return false;
     }
-    
-public boolean isFenceOnTile(int x, int y) {
 
-    if (fenceTiles == null) return true;
+    public boolean isFenceOnTile(int x, int y) {
 
-    if (x < 0 || x >= fenceTiles.length) return true;
+        if (fenceTiles == null)
+            return true;
 
-    Fence[] col = fenceTiles[x];   
-    if (col == null) return true;
+        if (x < 0 || x >= fenceTiles.length)
+            return true;
 
-    if (y < 0 || y >= col.length) return true;
+        Fence[] col = fenceTiles[x];
+        if (col == null)
+            return true;
 
-    return col[y] != null;
-}
+        if (y < 0 || y >= col.length)
+            return true;
 
+        return col[y] != null;
+    }
 
     /** Returns the player on the map. */
     public Player getPlayer() {
@@ -295,6 +347,7 @@ public boolean isFenceOnTile(int x, int y) {
     public List<Shovel> getShovels() {
         return shovels;
     }
+
     public List<Exit> getExits() {
         return exits;
     }
@@ -302,13 +355,13 @@ public boolean isFenceOnTile(int x, int y) {
     public Birdy getBirdy() {
         return birdy;
     }
+
     public Chicken getChicken() {
         return chicken;
     }
+
     public Crop getCrop() {
         return crop;
     }
-
-
 
 }

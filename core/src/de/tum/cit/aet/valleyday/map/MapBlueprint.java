@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
+
 /**
  * Pure data holder for map information
  */

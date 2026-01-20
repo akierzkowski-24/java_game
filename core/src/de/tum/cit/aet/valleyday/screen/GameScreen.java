@@ -10,12 +10,12 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
-import de.tum.cit.aet.valleyday.map.Exit;
-import de.tum.cit.aet.valleyday.map.Fertilizer;
-import de.tum.cit.aet.valleyday.map.Flowers;
 import de.tum.cit.aet.valleyday.map.GameMap;
-import de.tum.cit.aet.valleyday.map.Shovel;
-import de.tum.cit.aet.valleyday.map.WateringCan;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Flowers;
+import de.tum.cit.aet.valleyday.map.item.Fertilizer;
+import de.tum.cit.aet.valleyday.map.item.Shovel;
+import de.tum.cit.aet.valleyday.map.item.WateringCan;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
 /**

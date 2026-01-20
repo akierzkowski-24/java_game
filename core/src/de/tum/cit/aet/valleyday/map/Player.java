@@ -196,6 +196,10 @@ public class Player implements Drawable {
     public TextureRegion getCurrentAppearance() {
         boolean isInteracting = Gdx.input.isKeyPressed(Input.Keys.D);
 
+
+        if (encounteredAnimal){
+            return Animations.CHARACTER_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
+        }
         // We check the direction the character is facing/last faced
         switch (facingDirection) {
             

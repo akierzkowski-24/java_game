@@ -1,5 +1,9 @@
 package de.tum.cit.aet.valleyday.map;
 
+import de.tum.cit.aet.valleyday.map.item.Fertilizer;
+import de.tum.cit.aet.valleyday.map.item.Shovel;
+import de.tum.cit.aet.valleyday.map.item.WateringCan;
+
 public class Interactions {
     
     public static void update(GameMap map, float deltaTime){
