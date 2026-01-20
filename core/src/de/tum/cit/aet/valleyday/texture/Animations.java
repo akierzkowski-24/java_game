@@ -160,9 +160,6 @@ public class Animations {
                         SpriteSheet.CHARACTER.at(1, 7),
                         SpriteSheet.CHARACTER.at(1, 8));
 
-
-        // public static final TextureRegion BIRDY = SpriteSheet.CREATURES.at(14, 3);
-
         // The animation for the bird to flap its wings
         public static final Animation<TextureRegion> BIRDY_FLYING = new Animation<>(0.41f,
                         SpriteSheet.CREATURES.at(14, 3),
@@ -185,15 +182,5 @@ public class Animations {
                         SpriteSheet.FARM_THINGS.at(2, 2),
                         SpriteSheet.FARM_THINGS.at(2, 3)
                 );
-
-                        
-
-        /*
-         * public static final Animation<TextureRegion>
-         * CHARACTER_STANDING_WITH_SWORD_DOWN = new Animation<>(0.1f,
-         * SpriteSheet.WIDE_CHARACTER.at(5, 1)
-         * // SpriteSheet.WIDE_CHARACTER.at(5,1)
-         * );
-         */
 
 }

@@ -13,7 +13,7 @@ public class Birdy extends Animal {
     @Override
     public TextureRegion getCurrentAppearance() {
         //return Textures.BIRDY;
-        return Animations.BIRDY_FLYING.getKeyFrame(super.elapsedTime, true);
+        return Animations.BIRDY_FLYING.getKeyFrame(super.animationTime, true);
     }
 
 }

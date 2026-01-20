@@ -15,7 +15,7 @@ public class Chicken extends Animal {
     @Override
     public TextureRegion getCurrentAppearance() {
         //return Textures.Chicken;
-        return Animations.CHICKEN_WALKING.getKeyFrame(super.elapsedTime, true);
+        return Animations.CHICKEN_WALKING.getKeyFrame(super.animationTime, true);
     }
 
 }

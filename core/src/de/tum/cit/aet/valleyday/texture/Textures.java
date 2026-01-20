@@ -19,9 +19,9 @@ public class Textures {
 
     public static final TextureRegion BIRDY = SpriteSheet.CREATURES.at(14, 3);
     
-    public static final TextureRegion WATERING_CAN = SpriteSheet.BASICS.at(2, 11);
+    public static final TextureRegion WATERING_CAN = SpriteSheet.TILEMAP.at(11, 12);
     public static final TextureRegion FERTILIZER = SpriteSheet.FERTILIZER.at(1, 1);
-    private static final TextureRegion SHOVEL_TOP_PART = SpriteSheet.BASICS.at(2, 6);
+    public static final TextureRegion SHOVEL = SpriteSheet.TILEMAP.at(11, 9);
 
     public static final TextureRegion[] CARROT_STAGES = {
         SpriteSheet.BASICS.at(6, 9),
@@ -37,20 +37,5 @@ public class Textures {
     public static final TextureRegion FENCE_TR = SpriteSheet.TILEMAP.at(4, 11);
     public static final TextureRegion FENCE_MR = SpriteSheet.TILEMAP.at(5, 11);
     public static final TextureRegion FENCE_BR = SpriteSheet.TILEMAP.at(6, 11);
-
-
-
-    
-
-    // creating a whole region
-    public static final TextureRegion SHOVEL = new TextureRegion(
-            SHOVEL_TOP_PART.getTexture(), // Get the full "basics.png" texture from the region
-            SHOVEL_TOP_PART.getRegionX(), // Start X 
-            SHOVEL_TOP_PART.getRegionY(), // Start Y 
-            19, 
-            38 
-    );
-
-
     
 }

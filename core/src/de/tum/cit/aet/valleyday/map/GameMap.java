@@ -227,8 +227,9 @@ public class GameMap {
 
     // Checks whether the following tile has animal on it
     public boolean isAnimalOnTile(int x, int y, Animal self) {
-        if (snail != null && snail != self &&
-            Math.round(snail.getX()) == x && Math.round(snail.getY()) == y) return true;
+        if (snail != null && snail != self &&   
+            Math.round(snail.getX()) == x && Math.round(snail.getY()) == y){
+                return true;}
 
         if (birdy != null && birdy != self &&
             Math.round(birdy.getX()) == x && Math.round(birdy.getY()) == y) return true;
@@ -238,7 +239,7 @@ public class GameMap {
 
         return false;
     }
-
+    
 public boolean isFenceOnTile(int x, int y) {
 
     if (fenceTiles == null) return true;

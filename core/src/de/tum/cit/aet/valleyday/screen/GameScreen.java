@@ -145,7 +145,7 @@ public class GameScreen implements Screen {
             draw(spriteBatch, wateringCan);
         }
         for (Shovel shovel : map.getShovels()) {
-            draw(spriteBatch, shovel, 0.5f);
+            draw(spriteBatch, shovel);
         }
                 
         for (Exit exit : map.getExits()) {

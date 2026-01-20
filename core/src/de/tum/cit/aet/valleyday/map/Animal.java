@@ -12,6 +12,7 @@ public abstract class Animal implements Drawable {
     private int x;
     private int y;
     public float elapsedTime;
+    public float animationTime; // just for the animations
     Player player;
     // checks if the snail is alive
     private boolean isAlive;
@@ -181,11 +182,18 @@ public abstract class Animal implements Drawable {
             if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
             y--;
         }
+
+        //if the position is reached
+        if (getCurrentPosition().equals(player.currentPosition())){
+            player.setEncounteredAnimal(true);
+        }
     }
 
     // Makes the Snail move in random direction every 1.3 seconds
     public void tick(float frameTime, GameMap map) {
         this.elapsedTime += frameTime;
+        this.animationTime += frameTime;
+
         // Makes the shooed animal move faster than usual
         if (goDirection != 0 && elapsedTime >= 0.4) {
             // moves to the set direction from shooing
@@ -288,6 +296,10 @@ public abstract class Animal implements Drawable {
 
     public void setDown() {
         this.goDirection = 4;
+    }
+
+    public Position getCurrentPosition(){
+        return new Position(Math.round(getX()), Math.round(getY()));
     }
 
 }

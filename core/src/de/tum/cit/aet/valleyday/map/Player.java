@@ -12,6 +12,7 @@ import com.badlogic.gdx.physics.box2d.World;
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
+
 /**
  * Represents the player character in the game.
  * The player has a hitbox, so it can collide with other objects in the game.
@@ -45,6 +46,7 @@ public class Player implements Drawable {
     private boolean hasShovel = false;
     private boolean collectedWateringCan = false;
     private boolean collectedFertilizer = false;
+    private boolean encounteredAnimal = false;
 
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
@@ -119,10 +121,18 @@ public class Player implements Drawable {
 
     public void handleInput(Vector2 velocity, float frameTime) {
 
+        // not allowed to do anything after encounter
+        if (encounteredAnimal) {
+            return;
+        }
+
         // Skips the functions and checks if a key has been pressed
         //isRemovingDebris = Gdx.input.isKeyPressed(Input.Keys.D);
         isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
         isShooing = Gdx.input.isKeyPressed(Input.Keys.S);
+
+
+       
         
         if(Gdx.input.isKeyPressed(Input.Keys.D)){
             debrisTimer += frameTime;
@@ -352,6 +362,14 @@ public class Player implements Drawable {
 
     public void setCollectedFertilizer(boolean collectedFertilizer) {
         this.collectedFertilizer = collectedFertilizer;
+    }
+
+    public boolean isEncounteredAnimal() {
+        return encounteredAnimal;
+    }
+
+    public void setEncounteredAnimal(boolean encounteredAnimal) {
+        this.encounteredAnimal = encounteredAnimal;
     }
     
     
