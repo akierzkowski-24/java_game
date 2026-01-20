@@ -11,12 +11,15 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
 import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.map.animals.Snail;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Flowers;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
 import de.tum.cit.aet.valleyday.texture.Drawable;
+import de.tum.cit.aet.valleyday.map.item.Crop;
+import de.tum.cit.aet.valleyday.map.animals.Animal;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -151,15 +154,27 @@ public class GameScreen implements Screen {
         for (Exit exit : map.getExits()) {
             draw(spriteBatch, exit, 0.5f);
         }
+        for (Crop crop : map.getCrops()) {
+            draw(spriteBatch, crop);
+        }
 
         //(spriteBatch, map.getExit(), 0.5f);
         draw(spriteBatch, map.getChest());
         draw(spriteBatch, map.getPlayer());
         // Draws the snail scaled down
-        draw(spriteBatch, map.getSnail(), 0.50f);
-        draw(spriteBatch, map.getBirdy());
-        draw(spriteBatch, map.getChicken());
-        draw(spriteBatch, map.getCrop());
+        for (Animal animal : map.getAnimals()){
+            if (animal instanceof Snail){
+                draw(spriteBatch, animal, 0.50f);
+            }
+            else{
+                draw(spriteBatch, animal);
+            }
+        }
+        //draw(spriteBatch, map.getSnail(), 0.50f);
+        //draw(spriteBatch, map.getBirdy());
+        //draw(spriteBatch, map.getChicken());
+        
+       
 
 
         // Finish drawing, i.e. send the drawn items to the graphics card

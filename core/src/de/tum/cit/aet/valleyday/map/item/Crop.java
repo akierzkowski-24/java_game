@@ -14,6 +14,7 @@ public abstract class Crop implements Drawable {
     // An attribute to track the crop's growth stage
     protected int cropStage = 0;
     private float cropTimer = 0f;
+    private boolean readyToCollect = false;
     
     public Crop(int x, int y) {
         this.x = x;
@@ -30,17 +31,19 @@ public abstract class Crop implements Drawable {
         if (cropStage == 0 && elapsedTime >= 20f) {
             cropStage = 1;
             elapsedTime = 0;
-        } else if (cropStage == 1 && elapsedTime >= 40f) {
+        } else if (cropStage == 1 && elapsedTime >= 30f) {
             cropStage = 2;
             elapsedTime = 0;
-        } else if (cropStage == 2 && elapsedTime >= 60f) {
+        } else if (cropStage == 2 && elapsedTime >= 30f) {
             cropStage = 3;
             elapsedTime = 0;
+            readyToCollect = true;
             cropTimer += frameTime;
         }
 
         if (cropTimer > 60f) {
             // set the crop to rotten
+            readyToCollect = false;
         }
 
     }
@@ -71,5 +74,14 @@ public abstract class Crop implements Drawable {
         this.cropTimer = cropTimer;
     }
 
+    public boolean isReadyToCollect() {
+        return readyToCollect;
+    }
+
+    public void setReadyToCollect(boolean readyToCollect) {
+        this.readyToCollect = readyToCollect;
+    }
+
+    
 
 }

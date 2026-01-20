@@ -68,7 +68,8 @@ public class GameMap {
     private final Player player;
 
     private final Chest chest;
-    private final Crop crop;
+    private final List<Crop> crops = new ArrayList<>();
+    //private final Crop crop;
 
     private final Flowers[][] flowers;
     // The map blueprint
@@ -106,7 +107,7 @@ public class GameMap {
         this.birdy = null;
         this.fenceTiles = null;
         this.chicken = null;
-        this.crop = null;
+        //this.crop = null;
         if (this.snail != null)
             this.animals.add(this.snail);
 
@@ -143,8 +144,10 @@ public class GameMap {
             this.animals.add(this.birdy);
         if (this.chicken != null)
             this.animals.add(this.chicken);
-        this.crop = new Carrot(4, 3);
-
+    
+        //this.crop = ;
+        this.crops.add(new Carrot(4, 3));
+  
         int w = blueprint.getWidth();
         int h = blueprint.getHeight();
         // Creates boolean array of widths and heights of the whole map size
@@ -178,7 +181,10 @@ public class GameMap {
      */
     public void tick(float frameTime) {
         this.player.tick(frameTime);
-        this.crop.tick(frameTime);
+        
+        for (Crop crop : crops){
+            crop.tick(frameTime);
+        }
 
         for (Animal animal : animals) {
 
@@ -360,8 +366,15 @@ public class GameMap {
         return chicken;
     }
 
-    public Crop getCrop() {
-        return crop;
+    public List<Crop> getCrops() {
+        return crops;
     }
+
+    public List<Animal> getAnimals() {
+        return animals;
+    }
+    
+
+    
 
 }

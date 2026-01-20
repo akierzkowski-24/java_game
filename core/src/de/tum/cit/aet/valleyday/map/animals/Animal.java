@@ -243,8 +243,8 @@ public abstract class Animal implements Drawable {
     public void animalShooCheck() {
         if (this.isAlive) {
             // if the animal is on the tile that is being shooed we setAlive to false
-            if (player.isShooing() && player.facingTile().equals(new Position(
-                    Math.round(this.getX()), Math.round(this.getY())))) {
+            if (player.isShooing() &&  Math.abs(this.getX() - player.facingTile().getX()) < 0.9f 
+                        && Math.abs(this.getY() - player.facingTile().getY()) < 0.9f){
                 this.setAlive(false);
                 // depending on the facingDirection we set "goDirection" to the facingDirection
                 // so the animal flees in that direction

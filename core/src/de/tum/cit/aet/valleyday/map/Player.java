@@ -375,8 +375,14 @@ public class Player implements Drawable {
     public void setEncounteredAnimal(boolean encounteredAnimal) {
         this.encounteredAnimal = encounteredAnimal;
     }
-    
-    
+
+    public boolean isHarvesting() {
+        return isHarvesting;
+    }
+
+    public void setHarvesting(boolean isHarvesting) {
+        this.isHarvesting = isHarvesting;
+    }   
 
     
 }
