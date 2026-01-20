@@ -43,6 +43,8 @@ public class Player implements Drawable {
     private boolean isWalking = false;
     private boolean isHarvesting = false;
     private boolean hasShovel = false;
+    private boolean collectedWateringCan = false;
+    private boolean collectedFertilizer = false;
 
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
@@ -335,8 +337,24 @@ public class Player implements Drawable {
     public void hasShovel(boolean hasShovel) {
         this.hasShovel = hasShovel;
     }
-    
 
+    public boolean collectedWateringCan() {
+        return collectedWateringCan;
+    }
+
+    public void setCollectedWateringCan(boolean collectedWateringCan) {
+        this.collectedWateringCan = collectedWateringCan;
+    }
+
+    public boolean collectedFertilizer() {
+        return collectedFertilizer;
+    }
+
+    public void setCollectedFertilizer(boolean collectedFertilizer) {
+        this.collectedFertilizer = collectedFertilizer;
+    }
+    
+    
 
     
 }

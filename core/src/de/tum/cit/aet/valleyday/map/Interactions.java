@@ -15,11 +15,39 @@ public class Interactions {
             Position shovelPosition = new Position(Math.round(shovel.getX()), Math.round(shovel.getY()));
             if (shovelPosition.equals(player.currentPosition())){
                 player.hasShovel(true);
-                System.out.println("Picked up Shovel!");
+                System.out.println("Picked up a Shovel!");
                 // removes the shovel that player stepped on and brakes the loop
                 gameMap.getShovels().remove(shovel);
                 break;
             }     
+        }
+
+        for (WateringCan wateringCan : gameMap.getWateringCans()) {
+            Position wateringCanPosition = new Position(Math.round(wateringCan.getX()), Math.round(wateringCan.getY()));
+            if (wateringCanPosition.equals(player.currentPosition())) {
+                player.setCollectedWateringCan(true);
+                System.out.println("Picked up a Watering can!");
+                // removes the watering can that player stepped on and brakes the loop
+                gameMap.getWateringCans().remove(wateringCan);
+                break;
+            }
+        }
+        
+
+
+        for (Fertilizer fertilizer : gameMap.getFertilizers()) {
+            Position fertilizerPosition = new Position(Math.round(fertilizer.getX()), Math.round(fertilizer.getY()));
+            if (fertilizerPosition.equals(player.currentPosition())) {
+                player.setCollectedFertilizer(true);
+                System.out.println("Picked up a fertilizer!");
+                // removes the fertilizer that player stepped on and brakes the loop
+                gameMap.getFertilizers().remove(fertilizer);
+                break;
+            }
+        }
+        if (player.collectedFertilizer()) {
+            gameMap.getCrop().setCropStage(Math.min(gameMap.getCrop().getCropStage() + 1, 3));
+            player.setCollectedFertilizer(false);
         }
     }
 }
