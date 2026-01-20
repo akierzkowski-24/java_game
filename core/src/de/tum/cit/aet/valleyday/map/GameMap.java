@@ -239,6 +239,20 @@ public class GameMap {
         return false;
     }
 
+public boolean isFenceOnTile(int x, int y) {
+
+    if (fenceTiles == null) return true;
+
+    if (x < 0 || x >= fenceTiles.length) return true;
+
+    Fence[] col = fenceTiles[x];   
+    if (col == null) return true;
+
+    if (y < 0 || y >= col.length) return true;
+
+    return col[y] != null;
+}
+
 
     /** Returns the player on the map. */
     public Player getPlayer() {
@@ -293,7 +307,7 @@ public class GameMap {
     public Crop getCrop() {
         return crop;
     }
-    
+
 
 
 }

@@ -23,7 +23,7 @@ public class Debris implements Drawable {
     
     @Override
     public TextureRegion getCurrentAppearance() {
-        return Textures.DEBRIS;
+        return Textures.LOG;
     }
     
     

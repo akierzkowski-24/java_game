@@ -41,91 +41,105 @@ public abstract class Animal implements Drawable {
         body.setUserData(this);
         return body;
 }
+    /** Generates a random int between 0-3 and moves in one of the directions 
+     * checks if there is a fence or an animal on the possible movement tile, 
+     * if so does not move there
+     */
 
-    // Generates a random int between 0-3 and moves in one of the directions
     public void moveRandomDirection(GameMap map) {
-        if (map.isAnimalOnTile(x, y, this)) return;
+        for (int tries = 0; tries < 4; tries++){
         int Direction = (int) (Math.random() * 4);
         switch (Direction) {
             case 0:
-                if (map.isAnimalOnTile(x+ 1, y, this)) return;
+                if (map.isAnimalOnTile(x+ 1, y, this) || map.isFenceOnTile(x + 1, y)) continue;
                 x++;
-                break;
+                return;
             case 1:
-                if (map.isAnimalOnTile(x- 1, y, this)) return;
+                if (map.isAnimalOnTile(x- 1, y, this)|| map.isFenceOnTile(x - 1, y)) continue;
                 x--;
-                break;
+                return;
             case 2:
-                if (map.isAnimalOnTile(x, y + 1, this)) return;
+                if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) continue;
                 y++;
-                break;
+                return;
             case 3:
-                if (map.isAnimalOnTile(x, y - 1, this)) return;
+                if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) continue;
                 y--;
-                break;
+                return;
         }
     }
+    }
 
+    /** Moves in the direction of the player, moves towards x or y direction 
+     * depending on which is larger differece playerX - x, or playerY - Y
+     * also checks if there is a fence or another animal at the
+     * tile it plans to move to, if so does not go there
+     */
     public void moveTowardsPlayer(GameMap map) {
-        if (map.isAnimalOnTile(x, y, this)) return;
-        float x_distance = player.currentPosition().getX() - x;
-        float y_distance = player.currentPosition().getY() - y;
+        int playerX = player.currentPosition().getX();
+        int playerY = player.currentPosition().getY();
+
+        float x_distance = playerX - x;
+        float y_distance = playerY - y;
+
         if (x_distance > 0 && y_distance > 0) {
             if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x + 1, y, this)) return;
+                if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
                 x++;
             } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y + 1, this)) return;
+                if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
                 y++;
             } else if (Math.abs(x_distance) == Math.abs(y_distance)) {
                 int Direction = (int) (Math.random() * 2);
                 switch (Direction) {
                     case 0:
-                        if (map.isAnimalOnTile(x + 1, y, this)) return;
+                        if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
                         x++;
                         break;
                     case 1:
-                        if (map.isAnimalOnTile(x, y + 1, this)) return;
+                        if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
                         y++;
                         break;
                 }
             }
+
         } else if (x_distance < 0 && y_distance < 0) {
             if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x - 1, y, this)) return;
+                if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
                 x--;
             } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y - 1, this)) return;
+                if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
                 y--;
             } else if (Math.abs(x_distance) == Math.abs(y_distance)) {
                 int Direction = (int) (Math.random() * 2);
                 switch (Direction) {
                     case 0:
-                        if (map.isAnimalOnTile(x - 1, y, this)) return;
+                        if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
                         x--;
                         break;
                     case 1:
-                        if (map.isAnimalOnTile(x, y - 1, this)) return;
+                        if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
                         y--;
                         break;
                 }
             }
+
         } else if (x_distance > 0 && y_distance < 0) {
             if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, x + 1, this)) return;
+                if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
                 x++;
             } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y - 1, this)) return;
+                if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
                 y--;
             } else if (Math.abs(x_distance) == Math.abs(y_distance)) {
                 int Direction = (int) (Math.random() * 2);
                 switch (Direction) {
                     case 0:
-                        if (map.isAnimalOnTile(x + 1, y, this)) return;
+                        if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
                         x++;
                         break;
                     case 1:
-                        if (map.isAnimalOnTile(x, y - 1, this)) return;
+                        if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
                         y--;
                         break;
                 }
@@ -134,37 +148,37 @@ public abstract class Animal implements Drawable {
 
         else if (x_distance < 0 && y_distance > 0) {
             if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x - 1, y, this)) return;
+                if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
                 x--;
             } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y + 1, this)) return;
+                if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
                 y++;
             } else if (x_distance == y_distance) {
                 int Direction = (int) (Math.random() * 2);
                 switch (Direction) {
                     case 0:
                         x--;
-                        if (map.isAnimalOnTile(x - 1, y, this)) return;
+                        if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
                         break;
                     case 1:
                         y++;
-                        if (map.isAnimalOnTile(x, y + 1, this)) return;
+                        if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
                         break;
                 }
             }
         }
 
         else if (x_distance > 0 && y_distance == 0) {
-            if (map.isAnimalOnTile(x + 1, y, this)) return;
+            if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
             x++;
         } else if (x_distance == 0 && y_distance > 0) {
-            if (map.isAnimalOnTile(x, y + 1, this)) return;
+            if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
             y++;
         } else if (x_distance < 0 && y_distance == 0) {
-            if (map.isAnimalOnTile(x - 1, y, this)) return;
+            if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
             x--;
         } else if (x_distance == 0 && y_distance < 0) {
-            if (map.isAnimalOnTile(x, y - 1, this)) return;
+            if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
             y--;
         }
     }

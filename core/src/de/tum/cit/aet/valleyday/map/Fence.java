@@ -45,7 +45,26 @@ public class Fence implements Drawable {
     
     @Override
     public TextureRegion getCurrentAppearance() {
-        return Textures.FENCE;
+        if (x == 0 && y == 0) {
+            return Textures.FENCE_BL;
+        }
+        if (x == 0 && y == 20 ) {
+            return Textures.FENCE_TL;
+        }
+        if (x == 20 && y == 20 ) {
+            return Textures.FENCE_TR;
+        }
+        if (x == 20 && y == 0 ) {
+            return Textures.FENCE_BR;
+        }
+        if (x == 20) {
+            return Textures.FENCE_MR;
+        }
+        if (x == 0) {
+            return Textures.FENCE_ML;
+        }
+
+        return Textures.FENCE_MM;
     }
     
     @Override
