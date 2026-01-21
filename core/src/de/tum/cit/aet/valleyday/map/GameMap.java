@@ -91,6 +91,9 @@ public class GameMap {
     private final List<Shovel> shovels = new ArrayList<>();
     private final List<Exit> exits = new ArrayList<>();
 
+    // how much time is remaining to finish the game
+    private float RemainingDaylight = 300f;
+
     public GameMap(ValleyDayGame game) {
         this.game = game;
         this.world = new World(Vector2.Zero, true);
@@ -180,6 +183,8 @@ public class GameMap {
      * @param frameTime the time that has passed since the last update
      */
     public void tick(float frameTime) {
+        RemainingDaylight -= frameTime;
+
         this.player.tick(frameTime);
         
         for (Crop crop : crops){
@@ -374,6 +379,10 @@ public class GameMap {
         return animals;
     }
 
+    public float getRemainingDaylight() {
+        return RemainingDaylight;
+    }
+    
     
 
 }

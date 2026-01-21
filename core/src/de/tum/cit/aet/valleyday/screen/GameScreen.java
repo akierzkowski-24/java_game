@@ -56,7 +56,7 @@ public class GameScreen implements Screen {
         this.game = game;
         this.spriteBatch = game.getSpriteBatch();
         this.map = game.getMap();
-        this.hud = new Hud(spriteBatch, game.getSkin().getFont("font"));
+        this.hud = new Hud(spriteBatch, game.getSkin().getFont("font"),map);
         // Create and configure the camera for the game view
         this.mapCamera = new OrthographicCamera();
         this.mapCamera.setToOrtho(false);
@@ -83,7 +83,9 @@ public class GameScreen implements Screen {
 
         // Update the map state(if the game is not paused)
         if (!game.isPaused()) {
-
+            if (map.getRemainingDaylight() <= 0) {
+                game.goToMenu();
+            }
             map.tick(frameTime);
 
         }

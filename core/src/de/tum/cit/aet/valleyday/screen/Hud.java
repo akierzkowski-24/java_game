@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import de.tum.cit.aet.valleyday.map.GameMap;
+
 
 /**
  * A Heads-Up Display (HUD) that displays information on the screen.
@@ -17,11 +19,14 @@ public class Hud {
     private final BitmapFont font;
     /** The camera used to render the HUD. */
     private final OrthographicCamera camera;
+    // The GameMap
+    private final GameMap map;
     
-    public Hud(SpriteBatch spriteBatch, BitmapFont font) {
+    public Hud(SpriteBatch spriteBatch, BitmapFont font, GameMap map) {
         this.spriteBatch = spriteBatch;
         this.font = font;
         this.camera = new OrthographicCamera();
+        this.map = map;
     }
     
     /**
@@ -34,6 +39,7 @@ public class Hud {
         // Start drawing
         spriteBatch.begin();
         // Draw the HUD elements
+        font.draw(spriteBatch, "Time Left: " + Math.round(map.getRemainingDaylight()) , 10, Gdx.graphics.getHeight() - 40);
         font.draw(spriteBatch, "Press Esc to Pause!", 10, Gdx.graphics.getHeight() - 10);
         // Finish drawing
         spriteBatch.end();
