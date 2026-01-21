@@ -162,7 +162,7 @@ public class GameMap {
 
         }
         for (Position p : blueprint.getFences()) {
-            fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY());
+            fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY(), blueprint.getWidth(), blueprint.getHeight());
         }
 
         this.flowers = new Flowers[w][h];
@@ -373,7 +373,6 @@ public class GameMap {
     public List<Animal> getAnimals() {
         return animals;
     }
-    
 
     
 

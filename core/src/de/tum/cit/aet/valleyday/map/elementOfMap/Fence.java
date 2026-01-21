@@ -14,9 +14,15 @@ public class Fence implements Drawable {
     private final int x;
     private final int y;
     
-    public Fence(World world, int x, int y) {
+    private final int MapX;
+    private final int MapY;
+
+
+    public Fence(World world, int x, int y, int MapX, int MapY) {
         this.x = x;
         this.y = y;
+        this.MapX = MapX;
+        this.MapY = MapY;
         createHitbox(world);
     }
 
@@ -48,19 +54,19 @@ public class Fence implements Drawable {
         if (x == 0 && y == 0) {
             return Textures.FENCE_BL;
         }
-        if (x == 0 && y == 20 ) {
+        if (x == 0 && y == MapY - 1) {
             return Textures.FENCE_TL;
         }
-        if (x == 20 && y == 20 ) {
+        if (x == MapX - 1 && y == MapY - 1) {
             return Textures.FENCE_TR;
         }
-        if (x == 20 && y == 0 ) {
+        if (x == MapX - 1 && y == 0 ) {
             return Textures.FENCE_BR;
         }
-        if (x == 20) {
+        if (x == 0) {
             return Textures.FENCE_MR;
         }
-        if (x == 0) {
+        if (x == MapX - 1) {
             return Textures.FENCE_ML;
         }
 

@@ -45,23 +45,38 @@ public class MenuScreen implements Screen {
         // Add a label as a title
         table.add(new Label("Hello World from the Menu!", game.getSkin(), "title")).padBottom(80).row();
 
-        // Create and add a button to go to the game screen
-    //     TextButton goToGameButton = new TextButton("Go To Game", game.getSkin());
-    //     table.add(goToGameButton).width(300).row();
-    //     goToGameButton.addListener(new ChangeListener() {
-    //         @Override
-    //         public void changed(ChangeEvent event, Actor actor) {
-    //             game.goToGame(); // Change to the game screen when button is pressed
-    //         }
-    //     });
-    // }
+        TextButton loadMapButton = new TextButton("Load Map", game.getSkin());  
+        TextButton exitGameButton = new TextButton("Exit Game", game.getSkin());
+        TextButton continueGameButton = new TextButton("Continue", game.getSkin());
 
-        TextButton loadMapButton = new TextButton("Load Map", game.getSkin());
-        table.add(loadMapButton).width(300).row();
+        Table buttons = new Table(); 
+        buttons.add(loadMapButton).width(300);
+        if (game.isPaused()) {
+            buttons.add(continueGameButton).width(300);
+        }
+        buttons.add(exitGameButton).width(300);
+        table.add(buttons).center().padTop(15);
+        // makes the screen go to the game and unpauses the game
+        continueGameButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.setPaused(false);
+                game.goToGame(); 
+            }
+        });
+         // exits the app
+        exitGameButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Gdx.app.exit();
+            }
+        });
 
+        // sends the user to files to choose a .properties map file to load
         loadMapButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+            game.setPaused(false);
             NativeFileChooserConfiguration config = new NativeFileChooserConfiguration();
             config.title = "Select a map (.properties)";
             config.directory = Gdx.files.absolute(System.getProperty("user.dir") + "/maps");
@@ -86,6 +101,8 @@ public class MenuScreen implements Screen {
             }
         });
     }
+
+    
 
     
     /**

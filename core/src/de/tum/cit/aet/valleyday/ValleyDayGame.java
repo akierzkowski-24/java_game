@@ -43,6 +43,9 @@ public class ValleyDayGame extends Game {
      */
     private GameMap map;
 
+    // Saves a boolean which indicates if the game is paused or not;
+    private boolean isPaused = false;
+
     /**
      * Constructor for ValleyDayGame.
      *
@@ -131,4 +134,13 @@ public class ValleyDayGame extends Game {
         spriteBatch.dispose(); // Dispose the spriteBatch
         skin.dispose(); // Dispose the skin
     }
+
+    public boolean isPaused() {
+        return isPaused;
+    }
+
+    public void setPaused(boolean isPaused) {
+        this.isPaused = isPaused;
+    }
+
 }

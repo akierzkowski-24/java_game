@@ -71,6 +71,7 @@ public class GameScreen implements Screen {
     public void render(float deltaTime) {
         // Check for escape key press to go back to the menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.setPaused(true);
             game.goToMenu();
         }
 
@@ -80,8 +81,12 @@ public class GameScreen implements Screen {
         // Cap frame time to 250ms to prevent spiral of death
         float frameTime = Math.min(deltaTime, 0.250f);
 
-        // Update the map state
-        map.tick(frameTime);
+        // Update the map state(if the game is not paused)
+        if (!game.isPaused()) {
+
+            map.tick(frameTime);
+
+        }
 
         // Update the camera
         updateCamera();
