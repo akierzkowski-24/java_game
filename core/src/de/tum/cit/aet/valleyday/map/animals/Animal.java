@@ -12,8 +12,21 @@ import de.tum.cit.aet.valleyday.map.Position;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
 public abstract class Animal implements Drawable {
-    private int x;
-    private int y;
+    // coordinates for the physical location of the animal
+    private int gridX;
+    private int gridY;
+
+    // Visual Coordinates (float bcs it slides now)
+    private float visualX;
+    private float visualY;
+
+    // movement variables
+    private boolean isMoving = false;
+    private float moveTimer = 0f;
+    private float moveDuration = 0.5f; 
+    private float startX, startY;
+    private float targetX, targetY;
+
     public float elapsedTime;
     public float animationTime; // just for the animations
     Player player;
@@ -23,17 +36,20 @@ public abstract class Animal implements Drawable {
     private final Body hitbox;
 
     public Animal(World world, int x, int y, Player player) {
-        this.x = x;
-        this.y = y;
+        this.gridX = x;
+        this.gridY = y;
+        this.visualX = x;
+        this.visualY = y;
+
         this.player = player;
         isAlive = true;
         this.hitbox = createHitbox(world, x, y);
     }
+
     // Hitbox creator for the animal
     private Body createHitbox(World world, float startX, float startY) {
         BodyDef bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.DynamicBody;
-        bodyDef.position.set(startX, startY);
+        bodyDef.type = BodyDef.BodyType.DynamicBody; 
 
         Body body = world.createBody(bodyDef);
 
@@ -44,38 +60,69 @@ public abstract class Animal implements Drawable {
 
         body.setUserData(this);
         return body;
-}
-    /** Generates a random int between 0-3 and moves in one of the directions 
-     * checks if there is a fence or an animal on the possible movement tile, 
-     * if so does not move there
-     */
+    }
 
-    public void moveRandomDirection(GameMap map) {
-        for (int tries = 0; tries < 4; tries++){
-        int Direction = (int) (Math.random() * 4);
-        switch (Direction) {
-            case 0:
-                if (map.isAnimalOnTile(x+ 1, y, this) || map.isFenceOnTile(x + 1, y)) continue;
-                x++;
-                return;
-            case 1:
-                if (map.isAnimalOnTile(x- 1, y, this)|| map.isFenceOnTile(x - 1, y)) continue;
-                x--;
-                return;
-            case 2:
-                if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) continue;
-                y++;
-                return;
-            case 3:
-                if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) continue;
-                y--;
-                return;
+   // the smoothed movement function
+    protected void startMove(int nextX, int nextY) {
+        this.startX = this.visualX;
+        this.startY = this.visualY;
+        this.targetX = nextX;
+        this.targetY = nextY;
+
+        // the "next" tile location
+        this.gridX = nextX;
+        this.gridY = nextY;
+
+        this.isMoving = true;
+        this.moveTimer = 0f;
+
+        // if the position is reached (logically)
+        if (getCurrentPosition().equals(player.currentPosition())) {
+            player.setEncounteredAnimal(true);
         }
     }
+
+    /**
+     * Generates a random int between 0-3 and moves in one of the directions
+     * checks if it's possilbe to move there
+     */
+    public void moveRandomDirection(GameMap map) {
+        // Try up to 4 times to find a valid direction
+        for (int tries = 0; tries < 4; tries++) {
+            int direction = (int) (Math.random() * 4);
+            int nextX = gridX;
+            int nextY = gridY;
+
+            switch (direction) {
+                // Right
+                case 0:
+                    nextX++;
+                    break; 
+                // Left
+                case 1:
+                    nextX--;
+                    break; 
+                // Up
+                case 2:
+                    nextY++;
+                    break; 
+                // Down
+                case 3:
+                    nextY--;
+                    break; 
+            }
+
+            // Helper function from math
+            if (!map.isTileBlocked(nextX, nextY, this)) {
+                startMove(nextX, nextY);
+                return;
+            }
+        }
     }
 
-    /** Moves in the direction of the player, moves towards x or y direction 
-     * depending on which is larger differece playerX - x, or playerY - Y
+    /**
+     * Moves in the direction of the player, moves towards x or y direction
+     * depending on which is larger differece in absolute values
      * also checks if there is a fence or another animal at the
      * tile it plans to move to, if so does not go there
      */
@@ -83,198 +130,172 @@ public abstract class Animal implements Drawable {
         int playerX = player.currentPosition().getX();
         int playerY = player.currentPosition().getY();
 
-        float x_distance = playerX - x;
-        float y_distance = playerY - y;
+        float x_distance = playerX - gridX;
+        float y_distance = playerY - gridY;
 
-        if (x_distance > 0 && y_distance > 0) {
-            if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
-                x++;
-            } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
-                y++;
-            } else if (Math.abs(x_distance) == Math.abs(y_distance)) {
-                int Direction = (int) (Math.random() * 2);
-                switch (Direction) {
-                    case 0:
-                        if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
-                        x++;
-                        break;
-                    case 1:
-                        if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
-                        y++;
-                        break;
-                }
-            }
+        int nextX = gridX;
+        int nextY = gridY;
 
-        } else if (x_distance < 0 && y_distance < 0) {
-            if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
-                x--;
-            } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
-                y--;
-            } else if (Math.abs(x_distance) == Math.abs(y_distance)) {
-                int Direction = (int) (Math.random() * 2);
-                switch (Direction) {
-                    case 0:
-                        if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
-                        x--;
-                        break;
-                    case 1:
-                        if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
-                        y--;
-                        break;
-                }
-            }
-
-        } else if (x_distance > 0 && y_distance < 0) {
-            if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
-                x++;
-            } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
-                y--;
-            } else if (Math.abs(x_distance) == Math.abs(y_distance)) {
-                int Direction = (int) (Math.random() * 2);
-                switch (Direction) {
-                    case 0:
-                        if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
-                        x++;
-                        break;
-                    case 1:
-                        if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
-                        y--;
-                        break;
-                }
+        // Logic to determine desired next tile
+        if (Math.abs(x_distance) > Math.abs(y_distance)) {
+            if (x_distance > 0)
+                nextX++;
+            else
+                nextX--;
+        } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
+            if (y_distance > 0)
+                nextY++;
+            else
+                nextY--;
+        } else {
+            // Equal distance, pick random axis
+            if (Math.random() < 0.5) {
+                if (x_distance > 0)
+                    nextX++;
+                else
+                    nextX--;
+            } else {
+                if (y_distance > 0)
+                    nextY++;
+                else
+                    nextY--;
             }
         }
 
-        else if (x_distance < 0 && y_distance > 0) {
-            if (Math.abs(x_distance) > Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
-                x--;
-            } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
-                if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
-                y++;
-            } else if (x_distance == y_distance) {
-                int Direction = (int) (Math.random() * 2);
-                switch (Direction) {
-                    case 0:
-                        x--;
-                        if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
-                        break;
-                    case 1:
-                        y++;
-                        if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
-                        break;
-                }
+        // Check if the desired tile is valid
+        if (nextX != gridX || nextY != gridY) {
+            if (!map.isTileBlocked(nextX, nextY, this)) {
+                startMove(nextX, nextY);
             }
-        }
-
-        else if (x_distance > 0 && y_distance == 0) {
-            if (map.isAnimalOnTile(x + 1, y, this) || map.isFenceOnTile(x + 1, y)) return;
-            x++;
-        } else if (x_distance == 0 && y_distance > 0) {
-            if (map.isAnimalOnTile(x, y + 1, this) || map.isFenceOnTile(x, y + 1)) return;
-            y++;
-        } else if (x_distance < 0 && y_distance == 0) {
-            if (map.isAnimalOnTile(x - 1, y, this) || map.isFenceOnTile(x - 1, y)) return;
-            x--;
-        } else if (x_distance == 0 && y_distance < 0) {
-            if (map.isAnimalOnTile(x, y - 1, this) || map.isFenceOnTile(x, y - 1)) return;
-            y--;
-        }
-
-        //if the position is reached
-        if (getCurrentPosition().equals(player.currentPosition())){
-            player.setEncounteredAnimal(true);
         }
     }
 
-    // Makes the Snail move in random direction every 1.3 seconds
+    // Makes the Animal move in random direction every 1.3 seconds
     public void tick(float frameTime, GameMap map) {
-        this.elapsedTime += frameTime;
         this.animationTime += frameTime;
 
-        // Makes the shooed animal move faster than usual
-        if (goDirection != 0 && elapsedTime >= 0.4) {
-            // moves to the set direction from shooing
-            switch (goDirection) {
-                case 1:
-                    x++;
-                    elapsedTime = 0;
-                    hitbox.setTransform(x, y, 0);
-                    return;
-                case 2:
-                    x--;
-                    elapsedTime = 0;
-                    hitbox.setTransform(x, y, 0);
-                    return;
-                case 3:
-                    y++;
-                    elapsedTime = 0;
-                    hitbox.setTransform(x, y, 0);
-                    return;
-                case 4:
-                    y--;
-                    elapsedTime = 0;
-                    return;
+        if (isMoving) {
+            moveTimer += frameTime;
+            /* Linear interpolation (lerp) principle, where alpha is like a progress
+            bar that shouldnt exceed 1 even if something happens 
+            (it would brake the visualX and Y)
+             */
+            float alpha = Math.min(1.0f, moveTimer / moveDuration);
 
-            }
-        elapsedTime = 0;
-        }
             
-            if (elapsedTime >= 1.3) {
-                if (Math.abs(player.currentPosition().getX() - x) + Math.abs(player.currentPosition().getY() - y) < 9) {
+            this.visualX = startX + (targetX - startX) * alpha;
+            this.visualY = startY + (targetY - startY) * alpha;
+
+            // Hitbox update only if alive
+            if (hitbox.isActive()) {
+                hitbox.setTransform(visualX, visualY, 0);
+            }
+
+            if (alpha >= 1.0f) {
+                isMoving = false;
+                this.visualX = this.gridX;
+                this.visualY = this.gridY;
+
+                // we could despawn the animal if its far enough here
+            }
+            return; 
+        }
+
+        this.elapsedTime += frameTime;
+
+        // Makes the shooed animal move faster than usual
+        if (goDirection != 0) {
+            // Speed up when frightened
+            this.moveDuration = 0.2f;
+
+            if (elapsedTime >= 0.1f) { // React quickly
+                int nextX = gridX;
+                int nextY = gridY;
+
+                switch (goDirection) {
+                    // Right
+                    case 1:
+                        nextX++;
+                        break; 
+                    // Left
+                    case 2:
+                        nextX--;
+                        break;
+                    // Up 
+                    case 3:
+                        nextY++;
+                        break;
+                    // Down 
+                    case 4:
+                        nextY--;
+                        break; 
+                }
+                startMove(nextX, nextY);
+
+                elapsedTime = 0;
+            }
+            return;
+        } else {
+            // Normal walking speed
+            this.moveDuration = 0.5f;
+        }
+
+        // Normal loop
+        if (elapsedTime >= 1.3) {
+            if (Math.abs(player.currentPosition().getX() - gridX)
+                    + Math.abs(player.currentPosition().getY() - gridY) < 9) {
                 moveTowardsPlayer(map);
             } else {
                 moveRandomDirection(map);
             }
             elapsedTime = 0;
-            }
-
-    hitbox.setTransform(x, y, 0);
-
+        }
     }
 
-    // Implements the shooing functionality for the player and the snail, the snail
-    // flees after beeing shoed
+    // Implements the shooing functionality for the player and the snail
     public void animalShooCheck() {
         if (this.isAlive) {
-            // if the animal is on the tile that is being shooed we setAlive to false
-            if (player.isShooing() &&  Math.abs(this.getX() - player.facingTile().getX()) < 0.9f 
-                        && Math.abs(this.getY() - player.facingTile().getY()) < 0.9f){
-                this.setAlive(false);
-                // depending on the facingDirection we set "goDirection" to the facingDirection
-                // so the animal flees in that direction
-                if (player.getFacingDirection() == player.getRIGHT()) {
-                    this.setRight();
-                } else if (player.getFacingDirection() == player.getLEFT()) {
-                    this.setLeft();
-                } else if (player.getFacingDirection() == player.getUP()) {
-                    this.setUp();
-                } else if (player.getFacingDirection() == player.getDOWN()) {
-                    this.setDown();
-                }
+            if (player.isShooing()) {
+                int targetTileX = player.facingTile().getX();
+                int targetTileY = player.facingTile().getY();
 
+                // sometimes didnt work only for the visual so we check both to be safe
+                boolean hitLogical = (this.gridX == targetTileX && this.gridY == targetTileY);
+                boolean hitVisual = Math.abs(this.visualX - targetTileX) < 0.9f
+                        && Math.abs(this.visualY - targetTileY) < 0.9f;
+
+                if (hitLogical || hitVisual) {
+
+                    // No hitboxes
+                    this.hitbox.setActive(false);
+                    this.setAlive(false);
+
+                    // 3. Set Direction
+                    if (player.getFacingDirection() == player.getRIGHT()) {
+                        this.setRight();
+                    } else if (player.getFacingDirection() == player.getLEFT()) {
+                        this.setLeft();
+                    } else if (player.getFacingDirection() == player.getUP()) {
+                        this.setUp();
+                    } else if (player.getFacingDirection() == player.getDOWN()) {
+                        this.setDown();
+                    }
+                }
             }
-            // }
         }
     }
 
     @Override
     public abstract TextureRegion getCurrentAppearance();
-    
 
     @Override
     public float getX() {
-        return x;
+        return visualX;
     }
 
     @Override
     public float getY() {
-        return y;
+        return visualY;
     }
 
     public boolean isAlive() {
@@ -301,8 +322,7 @@ public abstract class Animal implements Drawable {
         this.goDirection = 4;
     }
 
-    public Position getCurrentPosition(){
-        return new Position(Math.round(getX()), Math.round(getY()));
+    public Position getCurrentPosition() {
+        return new Position(gridX, gridY);
     }
-
 }

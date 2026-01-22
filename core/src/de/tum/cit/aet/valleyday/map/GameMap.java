@@ -17,11 +17,11 @@
     import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
     import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
     import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
-    import de.tum.cit.aet.valleyday.map.elementOfMap.Flowers;
-    import de.tum.cit.aet.valleyday.map.item.Carrot;
+import de.tum.cit.aet.valleyday.map.item.Carrot;
     import de.tum.cit.aet.valleyday.map.item.Crop;
     import de.tum.cit.aet.valleyday.map.item.Fertilizer;
-    import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
+import de.tum.cit.aet.valleyday.map.item.Flowers;
+import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
     import de.tum.cit.aet.valleyday.map.item.Shovel;
     import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
@@ -283,6 +283,23 @@
             debrisTiles[x][y] = null;
         }
 
+        // general check if a tile is blocked
+        public boolean isTileBlocked(int x, int y, Animal self) {
+            if (isFenceOnTile(x, y)) {
+                return true;
+            }
+
+            // other check for other classes
+            if (debrisTiles[x][y] != null) {
+                return true;
+            }
+            if (isAnimalOnTile(x, y, self)) {
+                return true;
+            }
+
+            return false;
+        }
+
         // Checks whether the following tile has animal on it
         public boolean isAnimalOnTile(int x, int y, Animal self) {
             if (snail != null && snail != self &&
@@ -301,6 +318,7 @@
             return false;
         }
 
+        // checks is a fence is on a tile
         public boolean isFenceOnTile(int x, int y) {
 
             if (fenceTiles == null)

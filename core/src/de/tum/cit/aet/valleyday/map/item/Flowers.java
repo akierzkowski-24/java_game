@@ -1,8 +1,7 @@
-package de.tum.cit.aet.valleyday.map.elementOfMap;
+package de.tum.cit.aet.valleyday.map.item;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
-import de.tum.cit.aet.valleyday.map.item.GeneralObject;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
