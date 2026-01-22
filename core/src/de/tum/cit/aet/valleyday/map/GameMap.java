@@ -1,388 +1,389 @@
-package de.tum.cit.aet.valleyday.map;
+    package de.tum.cit.aet.valleyday.map;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+    import java.util.ArrayList;
+    import java.util.Arrays;
+    import java.util.List;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.World;
+    import com.badlogic.gdx.Gdx;
+    import com.badlogic.gdx.math.Vector2;
+    import com.badlogic.gdx.physics.box2d.World;
 
-import de.tum.cit.aet.valleyday.ValleyDayGame;
-import de.tum.cit.aet.valleyday.map.animals.Animal;
-import de.tum.cit.aet.valleyday.map.animals.Birdy;
-import de.tum.cit.aet.valleyday.map.animals.Chicken;
-import de.tum.cit.aet.valleyday.map.animals.Snail;
-import de.tum.cit.aet.valleyday.map.elementOfMap.Chest;
-import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
-import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
-import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
-import de.tum.cit.aet.valleyday.map.elementOfMap.Flowers;
-import de.tum.cit.aet.valleyday.map.item.Carrot;
-import de.tum.cit.aet.valleyday.map.item.Crop;
-import de.tum.cit.aet.valleyday.map.item.Fertilizer;
-import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
-import de.tum.cit.aet.valleyday.map.item.Shovel;
-import de.tum.cit.aet.valleyday.map.item.WateringCan;
+    import de.tum.cit.aet.valleyday.ValleyDayGame;
+    import de.tum.cit.aet.valleyday.map.animals.Animal;
+    import de.tum.cit.aet.valleyday.map.animals.Birdy;
+    import de.tum.cit.aet.valleyday.map.animals.Chicken;
+    import de.tum.cit.aet.valleyday.map.animals.Snail;
+    import de.tum.cit.aet.valleyday.map.elementOfMap.Chest;
+    import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
+    import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
+    import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
+    import de.tum.cit.aet.valleyday.map.elementOfMap.Flowers;
+    import de.tum.cit.aet.valleyday.map.item.Carrot;
+    import de.tum.cit.aet.valleyday.map.item.Crop;
+    import de.tum.cit.aet.valleyday.map.item.Fertilizer;
+    import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
+    import de.tum.cit.aet.valleyday.map.item.Shovel;
+    import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
-/**
- * Represents the game map.
- * Holds all the objects and entities in the game.
- */
-public class GameMap {
-
-    // A static block is executed once when the class is referenced for the first
-    // time.
-    static {
-        // Initialize the Box2D physics engine.
-        com.badlogic.gdx.physics.box2d.Box2D.init();
-    }
-
-    // Box2D physics simulation parameters (you can experiment with these if you
-    // want, but they work well as they are)
     /**
-     * The time step for the physics simulation.
-     * This is the amount of time that the physics simulation advances by in each
-     * frame.
-     * It is set to 1/refreshRate, where refreshRate is the refresh rate of the
-     * monitor, e.g., 1/60 for 60 Hz.
+     * Represents the game map.
+     * Holds all the objects and entities in the game.
      */
-    private static final float TIME_STEP = 1f / Gdx.graphics.getDisplayMode().refreshRate;
-    /** The number of velocity iterations for the physics simulation. */
-    private static final int VELOCITY_ITERATIONS = 6;
-    /** The number of position iterations for the physics simulation. */
-    private static final int POSITION_ITERATIONS = 2;
-    /**
-     * The accumulated time since the last physics step.
-     * We use this to keep the physics simulation at a constant rate even if the
-     * frame rate is variable.
-     */
-    private float physicsTime = 0;
+    public class GameMap {
 
-    /** The game, in case the map needs to access it. */
-    private final ValleyDayGame game;
-    /** The Box2D world for physics simulation. */
-    private final World world;
+        // A static block is executed once when the class is referenced for the first
+        // time.
+        static {
+            // Initialize the Box2D physics engine.
+            com.badlogic.gdx.physics.box2d.Box2D.init();
+        }
 
-    // Game objects
-    private final Player player;
+        // Box2D physics simulation parameters (you can experiment with these if you
+        // want, but they work well as they are)
+        /**
+         * The time step for the physics simulation.
+         * This is the amount of time that the physics simulation advances by in each
+         * frame.
+         * It is set to 1/refreshRate, where refreshRate is the refresh rate of the
+         * monitor, e.g., 1/60 for 60 Hz.
+         */
+        private static final float TIME_STEP = 1f / Gdx.graphics.getDisplayMode().refreshRate;
+        /** The number of velocity iterations for the physics simulation. */
+        private static final int VELOCITY_ITERATIONS = 6;
+        /** The number of position iterations for the physics simulation. */
+        private static final int POSITION_ITERATIONS = 2;
+        /**
+         * The accumulated time since the last physics step.
+         * We use this to keep the physics simulation at a constant rate even if the
+         * frame rate is variable.
+         */
+        private float physicsTime = 0;
 
-    private final Chest chest;
-    private final List<Crop> crops = new ArrayList<>();
-    //private final Crop crop;
+        /** The game, in case the map needs to access it. */
+        private final ValleyDayGame game;
+        /** The Box2D world for physics simulation. */
+        private final World world;
 
-    private final Flowers[][] flowers;
-    // The map blueprint
-    private final MapBlueprint blueprint;
+        // Game objects
+        private final Player player;
 
-    private final Snail snail;
-    private final Birdy birdy;
-    private final Chicken chicken;
-    private final List<Animal> animals = new ArrayList<>();
+        private final Chest chest;
+        private final List<Crop> crops = new ArrayList<>();
+        //private final Crop crop;
 
-    // debris tiles array contains positions of debrises on X x Y
-    private Debris[][] debrisTiles;
-    // fence tiles array contains positions of fences on X x Y
-    private Fence[][] fenceTiles;
+        private final Flowers[][] flowers;
+        // The map blueprint
+        private final MapBlueprint blueprint;
 
-    // lists containing items under debris (not visible at first)
-    private final List<Fertilizer> fertilizers = new ArrayList<>();
-    private final List<WateringCan> wateringCans = new ArrayList<>();
-    private final List<Shovel> shovels = new ArrayList<>();
-    private final List<Exit> exits = new ArrayList<>();
+        private final Snail snail;
+        private final Birdy birdy;
+        private final Chicken chicken;
+        private final List<Animal> animals = new ArrayList<>();
 
-    // how much time is remaining to finish the game
-    private float RemainingDaylight = 300f;
+        // debris tiles array contains positions of debrises on X x Y
+        private Debris[][] debrisTiles;
+        // fence tiles array contains positions of fences on X x Y
+        private Fence[][] fenceTiles;
 
-    public GameMap(ValleyDayGame game) {
-        this.game = game;
-        this.world = new World(Vector2.Zero, true);
-        // Create a player with initial position (1, 3)
-        this.player = new Player(this.world, 1, 3);
-        // Create a chest in the middle of the map
-        this.chest = new Chest(world, 3, 3);
-        // Create flowers in a 7x7 grid
-        this.flowers = new Flowers[7][7];
-        // just leave blueprint null here
-        this.snail = new Snail(world, 3, 5, player);
-        this.debrisTiles = null;
-        blueprint = null;
-        this.birdy = null;
-        this.fenceTiles = null;
-        this.chicken = null;
-        //this.crop = null;
-        if (this.snail != null)
-            this.animals.add(this.snail);
+        // lists containing items under debris (not visible at first)
+        private final List<Fertilizer> fertilizers = new ArrayList<>();
+        private final List<WateringCan> wateringCans = new ArrayList<>();
+        private final List<Shovel> shovels = new ArrayList<>();
+        private final List<Exit> exits = new ArrayList<>();
 
-        for (int i = 0; i < flowers.length; i++) {
-            for (int j = 0; j < flowers[i].length; j++) {
-                this.flowers[i][j] = new Flowers(i, j);
+        // how much time is remaining to finish the game
+        private float RemainingDaylight = 300f;
+
+        public GameMap(ValleyDayGame game) {
+            this.game = game;
+            this.world = new World(Vector2.Zero, true);
+            // Create a player with initial position (1, 3)
+            this.player = new Player(this.world, 1, 3);
+            // Create a chest in the middle of the map
+            this.chest = new Chest(world, 3, 3);
+            // Create flowers in a 7x7 grid
+            this.flowers = new Flowers[7][7];
+            // just leave blueprint null here
+            this.snail = new Snail(world, 3, 5, player);
+            this.debrisTiles = null;
+            blueprint = null;
+            this.birdy = null;
+            this.fenceTiles = null;
+            this.chicken = null;
+            //this.crop = null;
+            if (this.snail != null)
+                this.animals.add(this.snail);
+
+            for (int i = 0; i < flowers.length; i++) {
+                for (int j = 0; j < flowers[i].length; j++) {
+                    this.flowers[i][j] = new Flowers(i, j);
+                }
             }
         }
-    }
 
-    // New constructor that uses the given .properties file to load the map
-    public GameMap(ValleyDayGame game, MapBlueprint blueprint) {
-        this.game = game;
-        this.world = new World(Vector2.Zero, true);
-        this.blueprint = blueprint;
-        System.out.println("--- Hidden Items Locations ---");
-        blueprint.getItemsUnderDebris().forEach((position, item) -> {
-            System.out.println("Item: " + item + " located at X: " + position.getX() + ", Y: " + position.getY());
-        });
+        // New constructor that uses the given .properties file to load the map
+        public GameMap(ValleyDayGame game, MapBlueprint blueprint) {
+            this.game = game;
+            this.world = new World(Vector2.Zero, true);
+            this.blueprint = blueprint;
+            System.out.println("--- Hidden Items Locations ---");
+            blueprint.getItemsUnderDebris().forEach((position, item) -> {
+                System.out.println("Item: " + item + " located at X: " + position.getX() + ", Y: " + position.getY());
+            });
 
-        Position start = blueprint.getEntrance();
-        if (start == null) {
-            throw new IllegalStateException("Entrance does not exist");
-        }
-
-        this.player = new Player(this.world, start.getX(), start.getY());
-        this.chest = new Chest(world, start.getX() + 1, start.getY());
-        this.snail = new Snail(this.world, 3, 5, player);
-        this.birdy = new Birdy(this.world, 10, 10, player);
-        this.chicken = new Chicken(this.world, 6, 9, player);
-        if (this.snail != null)
-            this.animals.add(this.snail);
-        if (this.birdy != null)
-            this.animals.add(this.birdy);
-        if (this.chicken != null)
-            this.animals.add(this.chicken);
-    
-        //this.crop = ;
-        this.crops.add(new Carrot(4, 3));
-  
-        int w = blueprint.getWidth();
-        int h = blueprint.getHeight();
-        // Creates boolean array of widths and heights of the whole map size
-        this.debrisTiles = new Debris[w][h];
-        this.fenceTiles = new Fence[w][h];
-
-        // Sets true to only the positions where there are debris and fences according
-        // to .properties
-        for (Position p : blueprint.getDebris()) {
-            ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
-            debrisTiles[p.getX()][p.getY()] = new Debris(p.getX(), p.getY(), item);
-
-        }
-        for (Position p : blueprint.getFences()) {
-            fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY(), blueprint.getWidth(), blueprint.getHeight());
-        }
-
-        this.flowers = new Flowers[w][h];
-        for (int x = 0; x < w; x++) {
-            for (int y = 0; y < h; y++) {
-                this.flowers[x][y] = new Flowers(x, y);
+            Position start = blueprint.getEntrance();
+            if (start == null) {
+                throw new IllegalStateException("Entrance does not exist");
             }
-        }
-    }
 
-    /**
-     * Updates the game state. This is called once per frame.
-     * Every dynamic object in the game should update its state here.
-     * 
-     * @param frameTime the time that has passed since the last update
-     */
-    public void tick(float frameTime) {
-        RemainingDaylight -= frameTime;
-
-        this.player.tick(frameTime);
+            this.player = new Player(this.world, start.getX(), start.getY());
+            this.chest = new Chest(world, start.getX() + 1, start.getY());
+            this.snail = new Snail(this.world, 3, 5, player);
+            this.birdy = new Birdy(this.world, 10, 10, player);
+            this.chicken = new Chicken(this.world, 6, 9, player);
+            if (this.snail != null)
+                this.animals.add(this.snail);
+            if (this.birdy != null)
+                this.animals.add(this.birdy);
+            if (this.chicken != null)
+                this.animals.add(this.chicken);
         
-        for (Crop crop : crops){
-            crop.tick(frameTime);
-        }
+            //this.crop = ;
+            this.crops.add(new Carrot(4, 3));
+    
+            int w = blueprint.getWidth();
+            int h = blueprint.getHeight();
+            // Creates boolean array of widths and heights of the whole map size
+            this.debrisTiles = new Debris[w][h];
+            this.fenceTiles = new Fence[w][h];
 
-        for (Animal animal : animals) {
+            // Sets true to only the positions where there are debris and fences according
+            // to .properties
+            for (Position p : blueprint.getDebris()) {
+                ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
+                debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
 
-            animal.tick(frameTime, this);
-            animal.animalShooCheck();
+            }
+            for (Position p : blueprint.getFences()) {
+                fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY(), blueprint.getWidth(), blueprint.getHeight());
+            }
 
-           // if collide change the flag
-            if (isColliding(player, animal)) {
-                System.out.println("Collision with " + animal.getClass().getSimpleName());
-                player.setEncounteredAnimal(true);
+            this.flowers = new Flowers[w][h];
+            for (int x = 0; x < w; x++) {
+                for (int y = 0; y < h; y++) {
+                    this.flowers[x][y] = new Flowers(x, y);
+                }
             }
         }
 
-        // Inside GameMap.tick
-        if (this.player.isRemovingDebris()) {
-            interactWithDebris(this.player.facingTile());
+        /**
+         * Updates the game state. This is called once per frame.
+         * Every dynamic object in the game should update its state here.
+         * 
+         * @param frameTime the time that has passed since the last update
+         */
+        public void tick(float frameTime) {
+            RemainingDaylight -= frameTime;
+
+            this.player.tick(frameTime);
+            
+            for (Crop crop : crops){
+                crop.tick(frameTime);
+            }
+
+            for (Animal animal : animals) {
+
+                animal.tick(frameTime, this);
+                animal.animalShooCheck();
+
+            // if collide change the flag
+                if (isColliding(player, animal)) {
+                    System.out.println("Collision with " + animal.getClass().getSimpleName());
+                    player.setEncounteredAnimal(true);
+                }
+            }
+
+            // Inside GameMap.tick
+            if (this.player.isRemovingDebris()) {
+                interactWithDebris(this.player.facingTile());
+            }
+
+            Interactions.update(this, frameTime);
+
+            doPhysicsStep(frameTime);
+
         }
 
-        Interactions.update(this, frameTime);
-
-        doPhysicsStep(frameTime);
-
-    }
-
-    /**
-     * Performs as many physics steps as necessary to catch up to the given frame
-     * time.
-     * This will update the Box2D world by the given time step.
-     * 
-     * @param frameTime Time since last frame in seconds
-     */
-    private void doPhysicsStep(float frameTime) {
-        this.physicsTime += frameTime;
-        while (this.physicsTime >= TIME_STEP) {
-            this.world.step(TIME_STEP, VELOCITY_ITERATIONS, POSITION_ITERATIONS);
-            this.physicsTime -= TIME_STEP;
-        }
-    }
-
-    /**
-     * Checks if player and animal are colliding based on their radii.
-     * Player radius ~0.3f, Animal radius ~0.48f. Sum ~0.78f.
-     */
-    private boolean isColliding(Player p, Animal a) {
-        if (!a.isAlive())
-            return false; // Don't collide with dead animals
-
-        float dx = p.getX() - a.getX();
-        float dy = p.getY() - a.getY();
-
-        float distSquared = dx * dx + dy * dy;
-
-        // the radius of the player is 0.3 and animal 0.48 -> square ~ 0.6
-        float collisionThresholdSquared = 0.6f;
-
-        return distSquared < collisionThresholdSquared;
-    }
-
-    public void interactWithDebris(Position pos) {
-        int x = pos.getX();
-        int y = pos.getY();
-
-        Debris debris = debrisTiles[x][y];
-        // check if there is anything to remove at all
-        if (debris == null) {
-            return; // there was nothing
-        }
-
-        ItemUnderDebris item = debris.getItemUnderDebris();
-
-        if (item != null) {
-            switch (item) {
-                case EXIT:
-                    this.exits.add(new Exit(x, y));
-                    break;
-                case FERTILIZER:
-                    this.fertilizers.add(new Fertilizer(x, y));
-                    break;
-                case SHOVEL:
-                    this.shovels.add(new Shovel(x, y));
-                    break;
-                case WATERING_CAN:
-                    this.wateringCans.add(new WateringCan(x, y));
-                    break;
-                default:
-                    break;
+        /**
+         * Performs as many physics steps as necessary to catch up to the given frame
+         * time.
+         * This will update the Box2D world by the given time step.
+         * 
+         * @param frameTime Time since last frame in seconds
+         */
+        private void doPhysicsStep(float frameTime) {
+            this.physicsTime += frameTime;
+            while (this.physicsTime >= TIME_STEP) {
+                this.world.step(TIME_STEP, VELOCITY_ITERATIONS, POSITION_ITERATIONS);
+                this.physicsTime -= TIME_STEP;
             }
         }
 
-        debrisTiles[x][y] = null;
-    }
+        /**
+         * Checks if player and animal are colliding based on their radii.
+         * Player radius ~0.3f, Animal radius ~0.48f. Sum ~0.78f.
+         */
+        private boolean isColliding(Player p, Animal a) {
+            if (!a.isAlive())
+                return false; // Don't collide with dead animals
 
-    // Checks whether the following tile has animal on it
-    public boolean isAnimalOnTile(int x, int y, Animal self) {
-        if (snail != null && snail != self &&
-                Math.round(snail.getX()) == x && Math.round(snail.getY()) == y) {
-            return true;
+            float dx = p.getX() - a.getX();
+            float dy = p.getY() - a.getY();
+
+            float distSquared = dx * dx + dy * dy;
+
+            // the radius of the player is 0.3 and animal 0.48 -> square ~ 0.6
+            float collisionThresholdSquared = 0.6f;
+
+            return distSquared < collisionThresholdSquared;
         }
 
-        if (birdy != null && birdy != self &&
-                Math.round(birdy.getX()) == x && Math.round(birdy.getY()) == y)
-            return true;
+        public void interactWithDebris(Position pos) {
+            int x = pos.getX(); 
+            int y = pos.getY();
 
-        if (chicken != null && chicken != self &&
-                Math.round(chicken.getX()) == x && Math.round(chicken.getY()) == y)
-            return true;
+            Debris debris = debrisTiles[x][y];
+            // check if there is anything to remove at all
+            if (debris == null) {
+                return; // there was nothing
+            }
 
-        return false;
+            ItemUnderDebris item = debris.getItemUnderDebris();
+
+            if (item != null) {
+                switch (item) {
+                    case EXIT:
+                        this.exits.add(new Exit(x, y));
+                        break;
+                    case FERTILIZER:
+                        this.fertilizers.add(new Fertilizer(x, y));
+                        break;
+                    case SHOVEL:
+                        this.shovels.add(new Shovel(x, y));
+                        break;
+                    case WATERING_CAN:
+                        this.wateringCans.add(new WateringCan(x, y));
+                        break;
+                    default:
+                        break;
+                }
+            }   
+
+            debris.destroyBody(world);
+            debrisTiles[x][y] = null;
+        }
+
+        // Checks whether the following tile has animal on it
+        public boolean isAnimalOnTile(int x, int y, Animal self) {
+            if (snail != null && snail != self &&
+                    Math.round(snail.getX()) == x && Math.round(snail.getY()) == y) {
+                return true;
+            }
+
+            if (birdy != null && birdy != self &&
+                    Math.round(birdy.getX()) == x && Math.round(birdy.getY()) == y)
+                return true;
+
+            if (chicken != null && chicken != self &&
+                    Math.round(chicken.getX()) == x && Math.round(chicken.getY()) == y)
+                return true;
+
+            return false;
+        }
+
+        public boolean isFenceOnTile(int x, int y) {
+
+            if (fenceTiles == null)
+                return true;
+
+            if (x < 0 || x >= fenceTiles.length)
+                return true;
+
+            Fence[] col = fenceTiles[x];
+            if (col == null)
+                return true;
+
+            if (y < 0 || y >= col.length)
+                return true;
+
+            return col[y] != null;
+        }
+
+        /** Returns the player on the map. */
+        public Player getPlayer() {
+            return player;
+        }
+
+        /** Returns the chest on the map. */
+        public Chest getChest() {
+            return chest;
+        }
+
+        /** Returns the flowers on the map. */
+        public List<Flowers> getFlowers() {
+            return Arrays.stream(flowers).flatMap(Arrays::stream).toList();
+        }
+
+        // returns the Snail on the map
+        public Snail getSnail() {
+            return snail;
+        }
+
+        //
+        public Debris[][] getDebrisTiles() {
+            return debrisTiles;
+        }
+
+        public Fence[][] getFenceTiles() {
+            return this.fenceTiles;
+        }
+
+        public List<Fertilizer> getFertilizers() {
+            return fertilizers;
+        }
+
+        public List<WateringCan> getWateringCans() {
+            return wateringCans;
+        }
+
+        public List<Shovel> getShovels() {
+            return shovels;
+        }
+
+        public List<Exit> getExits() {
+            return exits;
+        }
+
+        public Birdy getBirdy() {
+            return birdy;
+        }
+
+        public Chicken getChicken() {
+            return chicken;
+        }
+
+        public List<Crop> getCrops() {
+            return crops;
+        }
+
+        public List<Animal> getAnimals() {
+            return animals;
+        }
+
+        public float getRemainingDaylight() {
+            return RemainingDaylight;
+        }
+        
+        
+
     }
-
-    public boolean isFenceOnTile(int x, int y) {
-
-        if (fenceTiles == null)
-            return true;
-
-        if (x < 0 || x >= fenceTiles.length)
-            return true;
-
-        Fence[] col = fenceTiles[x];
-        if (col == null)
-            return true;
-
-        if (y < 0 || y >= col.length)
-            return true;
-
-        return col[y] != null;
-    }
-
-    /** Returns the player on the map. */
-    public Player getPlayer() {
-        return player;
-    }
-
-    /** Returns the chest on the map. */
-    public Chest getChest() {
-        return chest;
-    }
-
-    /** Returns the flowers on the map. */
-    public List<Flowers> getFlowers() {
-        return Arrays.stream(flowers).flatMap(Arrays::stream).toList();
-    }
-
-    // returns the Snail on the map
-    public Snail getSnail() {
-        return snail;
-    }
-
-    //
-    public Debris[][] getDebrisTiles() {
-        return debrisTiles;
-    }
-
-    public Fence[][] getFenceTiles() {
-        return this.fenceTiles;
-    }
-
-    public List<Fertilizer> getFertilizers() {
-        return fertilizers;
-    }
-
-    public List<WateringCan> getWateringCans() {
-        return wateringCans;
-    }
-
-    public List<Shovel> getShovels() {
-        return shovels;
-    }
-
-    public List<Exit> getExits() {
-        return exits;
-    }
-
-    public Birdy getBirdy() {
-        return birdy;
-    }
-
-    public Chicken getChicken() {
-        return chicken;
-    }
-
-    public List<Crop> getCrops() {
-        return crops;
-    }
-
-    public List<Animal> getAnimals() {
-        return animals;
-    }
-
-    public float getRemainingDaylight() {
-        return RemainingDaylight;
-    }
-    
-    
-
-}

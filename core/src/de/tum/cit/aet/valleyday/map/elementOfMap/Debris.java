@@ -1,41 +1,35 @@
 package de.tum.cit.aet.valleyday.map.elementOfMap;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
-import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 
 
-public class Debris implements Drawable {
+public class Debris extends ElementWithHitbox{
 
-    private final int x;
-    private final int y; 
     private final ItemUnderDebris itemUnderDebris;
     
-    public Debris(int x, int y, ItemUnderDebris itemUnderDebris) {
-        this.x = x;
-        this.y = y;
+    
+    public Debris(World world, int x, int y, ItemUnderDebris itemUnderDebris) {
+        super(world, x, y);
         this.itemUnderDebris = itemUnderDebris;
     }
 
+    // Specific method for removal of the debris with the corresponding hitbox
+    public void destroyBody(World world) {
+        if (super.body != null) {
+            world.destroyBody(super.body);
+            super.body = null;
+        }
+    }
     
     
     @Override
     public TextureRegion getCurrentAppearance() {
         return Textures.LOG;
-    }
-    
-    
-    @Override
-    public float getX() {
-        return x;
-    }
-    
-    @Override
-    public float getY() {
-        return y;
     }
 
     public ItemUnderDebris getItemUnderDebris() {
