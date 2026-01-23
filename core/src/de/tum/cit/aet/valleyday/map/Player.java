@@ -134,7 +134,7 @@ public class Player implements Drawable {
 
         // Skips the functions and checks if a key has been pressed
         isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
-        isShooing = Gdx.input.isKeyPressed(Input.Keys.S);       
+        isShooing = Gdx.input.isKeyPressed(Input.Keys.S);     
         
         if(Gdx.input.isKeyPressed(Input.Keys.D)){
             debrisTimer += frameTime;
@@ -394,7 +394,7 @@ public class Player implements Drawable {
 
     public void setHarvesting(boolean isHarvesting) {
         this.isHarvesting = isHarvesting;
-    }   
+    }
 
     
 }

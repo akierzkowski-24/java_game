@@ -1,13 +1,14 @@
     package de.tum.cit.aet.valleyday.map;
 
     import java.nio.file.Path;
-import java.util.ArrayList;
+    import java.util.ArrayList;
     import java.util.Arrays;
     import java.util.List;
 
     import com.badlogic.gdx.Gdx;
     import com.badlogic.gdx.math.Vector2;
     import com.badlogic.gdx.physics.box2d.World;
+    import com.badlogic.gdx.utils.Array;
 
     import de.tum.cit.aet.valleyday.ValleyDayGame;
     import de.tum.cit.aet.valleyday.map.animals.Animal;
@@ -88,6 +89,16 @@ import java.util.ArrayList;
         private Fence[][] fenceTiles;
         // patht tiles array contains boolean of where our generated pathTiles are
         private PathTile[][] pathTiles;
+        // Saves an int which indicates how many plants have been harvested;
+        private int plantsHarvested = 0;
+        // Amount of crops needed to be harvested by the end of day
+        private int harvestQuota = 1;
+        // if the player has planted the carrot seed
+        private boolean carrotSeed = false;
+        // Number of seeds in hand
+        private int seedsCount = 2;
+
+
 
         // lists containing items under debris (not visible at first)
         private final List<Fertilizer> fertilizers = new ArrayList<>();
@@ -419,6 +430,26 @@ import java.util.ArrayList;
         res[2] = list.get(n - 1);     
         return res;
     }
+      /**
+       * Checks whether the player 
+       * is on an exit tile that is free from debris
+    */
+    public boolean isPlayerOnFreeExitTile() {
+        if (exits == null || exits.isEmpty()) return false;
+
+        int intPlayerX = Math.round(player.getX());
+        int intPlayerY = Math.round(player.getY());
+
+        Exit exit = exits.get(0);
+        int intExitX = Math.round(exit.getX());
+        int intExitY = Math.round(exit.getY());
+
+        if (intPlayerX == intExitX && intPlayerY == intExitY &&
+                getOneDebrisTile(intPlayerX, intPlayerY) == null) {
+            return true;
+        }
+        return false;
+    }
         /** Returns the player on the map. */
         public Player getPlayer() {
             return player;
@@ -487,4 +518,43 @@ import java.util.ArrayList;
         public PathTile[][] getPathTiles(){
             return pathTiles;
         }
+
+        public int getPlantsHarvested() {
+            return plantsHarvested;
+        }
+
+        public void setPlantsHarvested(int plantsHarvested) {
+            this.plantsHarvested = plantsHarvested;
+        }
+
+        public int getHarvestQuota() {
+            return harvestQuota;
+        }
+
+        public boolean isCarrotSeed() {
+            return carrotSeed;
+        }
+
+        public void setCarrotSeed(boolean carrotSeed) {
+            this.carrotSeed = carrotSeed;
+        }
+
+        public int getSeedsCount() {
+            return seedsCount;
+        }
+
+        public void setSeedsCount(int seedsCount) {
+            this.seedsCount = seedsCount;
+        }
+
+        public Debris getOneDebrisTile(int x, int y) {
+            return debrisTiles[x][y];
+        }
+
+        public PathTile getOnePathTile(int x, int y){
+            return pathTiles[x][y];
+        }
+
+
+        
     }

@@ -90,6 +90,10 @@ public class GameScreen implements Screen {
             map.tick(frameTime);
 
         }
+        // Player is sent to a victory screen, if the requirements are satisfied
+        if (!game.isPaused() && map.getPlantsHarvested() >= map.getHarvestQuota() && map.isPlayerOnFreeExitTile()) {
+            game.goToVictory();   
+        }
 
         // Update the camera
         updateCamera();

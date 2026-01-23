@@ -24,6 +24,7 @@ public class Textures {
     public static final TextureRegion SHOVEL = SpriteSheet.TILEMAP.at(11, 9);
 
     public static final TextureRegion[] CARROT_STAGES = {
+        SpriteSheet.CarrotSeed.at(1, 1),
         SpriteSheet.BASICS.at(6, 9),
         SpriteSheet.BASICS.at(5, 9),
         SpriteSheet.BASICS.at(4, 9),
@@ -41,6 +42,11 @@ public class Textures {
 
     public static final TextureRegion SOIL = SpriteSheet.SOIL.at(1, 1);
     public static final TextureRegion PATH = SpriteSheet.TILEMAP.at(4, 8);
+
+    public static final TextureRegion STAIRS_EXIT = SpriteSheet.BASIC_TILES.at(8, 2);
+   
+
+
 
     
 }

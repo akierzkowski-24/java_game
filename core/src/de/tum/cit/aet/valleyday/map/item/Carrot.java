@@ -18,6 +18,7 @@ public class Carrot extends Crop {
             case 1 -> Textures.CARROT_STAGES[1];
             case 2 -> Textures.CARROT_STAGES[2];
             case 3 -> Textures.CARROT_STAGES[3];
+            case 4 -> Textures.CARROT_STAGES[4];
             default -> Textures.CARROT_STAGES[0];
         };
     }

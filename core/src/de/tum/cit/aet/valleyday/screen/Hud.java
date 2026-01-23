@@ -44,8 +44,9 @@ public class Hud {
         font.draw(spriteBatch, "Time Left: " + Math.round(map.getRemainingDaylight()) , 10, Gdx.graphics.getHeight() - 40);
         font.draw(spriteBatch, "Press Esc to Pause!", 10, Gdx.graphics.getHeight() - 10);
         if (map.getPlayer().hasShovel()){
-            spriteBatch.draw(Textures.SHOVEL, 0, Gdx.graphics.getHeight() - 110, 40, 40);
+            spriteBatch.draw(Textures.SHOVEL, 0, Gdx.graphics.getHeight() - 140, 40, 40);
         }
+        font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() , 10, Gdx.graphics.getHeight() - 70);
         
         // Finish drawing
         spriteBatch.end();

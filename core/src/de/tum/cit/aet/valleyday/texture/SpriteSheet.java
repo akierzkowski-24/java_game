@@ -38,10 +38,11 @@ public enum SpriteSheet {
 
     TILEMAP("tilemap_packed.png", 16, 16),
 
-    SOIL("SOIL.png", 16, 16);
+    SOIL("SOIL.png", 16, 16),
+
+    CarrotSeed("carrotSeed.png", 16, 16);
 
 
-    
 
     
     private final Texture spritesheet;

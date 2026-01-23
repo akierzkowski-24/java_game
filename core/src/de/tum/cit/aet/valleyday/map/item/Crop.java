@@ -37,6 +37,10 @@ public abstract class Crop implements Drawable {
         } else if (cropStage == 2 && elapsedTime >= 30f) {
             cropStage = 3;
             elapsedTime = 0;
+        }
+        else if (cropStage == 3 && elapsedTime >= 30f) {
+            cropStage = 4;
+            elapsedTime = 0;
             readyToCollect = true;
             cropTimer += frameTime;
         }
