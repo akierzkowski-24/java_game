@@ -19,15 +19,15 @@ import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
 import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
 
 /**
- * The MenuScreen class is responsible for displaying the main menu of the game.
- * It extends the LibGDX Screen class and sets up the UI components for the menu.
+ * The Victory class is responsible for displaying the Victory screen of the game.
+ * It extends the LibGDX Screen class and sets up the UI components.
  */
 public class VictoryScreen implements Screen {
 
     private final Stage stage;
 
     /**
-     * Constructor for MenuScreen. Sets up the camera, viewport, stage, and UI elements.
+     * Constructor for VictoryScreen. Sets up the camera, viewport, stage, and UI elements.
      *
      * @param game The main game class, used to access global resources and methods.
      */
@@ -43,7 +43,7 @@ public class VictoryScreen implements Screen {
         stage.addActor(table); // Add the table to the stage
         
         // Add a label as a title
-        table.add(new Label("Congratulations! You have won!", game.getSkin(), "title")).padBottom(80).row();
+        table.add(new Label("Congratulations! You won!", game.getSkin(), "title")).padBottom(80).row();
 
         TextButton backToMenuButton = new TextButton("Back to Menu", game.getSkin());  
         TextButton exitGameButton = new TextButton("Exit Game", game.getSkin());
@@ -77,7 +77,7 @@ public class VictoryScreen implements Screen {
 
     
     /**
-     * The render method is called every frame to render the menu screen.
+     * The render method is called every frame to render the victory screen.
      * It clears the screen and draws the stage.
      * @param deltaTime The time in seconds since the last render.
      */

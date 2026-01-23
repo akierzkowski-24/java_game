@@ -59,7 +59,7 @@ public class Interactions {
      */
 
     public static void handlePlantSeed(GameMap map, Player player){
-        if (Gdx.input.isKeyJustPressed(Input.Keys.D) && map.getSeedsCount() > 0) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.A) && map.getSeedsCount() > 0) {
                 for (Soil soil : map.getSoil()) {
                     int intSoilX = Math.round(soil.getX());
                     int intSoilY = Math.round(soil.getY());

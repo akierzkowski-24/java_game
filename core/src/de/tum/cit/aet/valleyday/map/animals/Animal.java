@@ -10,6 +10,7 @@ import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Player;
 import de.tum.cit.aet.valleyday.map.Position;
 import de.tum.cit.aet.valleyday.texture.Drawable;
+import de.tum.cit.aet.valleyday.map.item.Crop;
 
 public abstract class Animal implements Drawable {
     // coordinates for the physical location of the animal
@@ -169,6 +170,18 @@ public abstract class Animal implements Drawable {
             }
         }
     }
+    /* if animal touches the crop,
+        the crop gets destroyed
+     */
+    public void animalDestroyCrop(GameMap map){
+            for (Crop crop : map.getCrops()) {
+                if (gridX == crop.getX() && gridY == crop.getY()) {
+                    System.out.println("animal destroyed a crop");
+                    map.getCrops().remove(crop);
+                    break;
+                }
+            }
+        }
 
     // Makes the Animal move in random direction every 1.3 seconds
     public void tick(float frameTime, GameMap map) {

@@ -10,6 +10,7 @@ import de.tum.cit.aet.valleyday.audio.MusicTrack;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.MapBlueprint;
 import de.tum.cit.aet.valleyday.map.MapLoader;
+import de.tum.cit.aet.valleyday.screen.GameOverScreen;
 import de.tum.cit.aet.valleyday.screen.GameScreen;
 import de.tum.cit.aet.valleyday.screen.MenuScreen;
 import de.tum.cit.aet.valleyday.screen.VictoryScreen;
@@ -90,6 +91,14 @@ public class ValleyDayGame extends Game {
     public void goToVictory() {
         this.setScreen(new VictoryScreen(this)); // Set the current screen to GameScreen
     }
+    /**
+     * Switches to the victory screen.
+     */
+    public void goToGameOver() {
+        this.setScreen(new GameOverScreen(this)); // Set the current screen to GameScreen
+    }
+
+
 
 
     // loads the game with the given file 

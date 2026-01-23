@@ -211,6 +211,7 @@
 
                 animal.tick(frameTime, this);
                 animal.animalShooCheck();
+                animal.animalDestroyCrop(this);
 
             // if collide change the flag
                 if (isColliding(player, animal)) {
@@ -225,6 +226,7 @@
             }
 
             Interactions.update(this, frameTime);
+
 
             doPhysicsStep(frameTime);
 
@@ -450,6 +452,7 @@
         }
         return false;
     }
+
         /** Returns the player on the map. */
         public Player getPlayer() {
             return player;
