@@ -3,13 +3,13 @@ package de.tum.cit.aet.valleyday.map;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
+import de.tum.cit.aet.valleyday.map.animals.Animal;
 import de.tum.cit.aet.valleyday.map.item.Carrot;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.Soil;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
-import de.tum.cit.aet.valleyday.ValleyDayGame;
 
 public class Interactions {
 
@@ -42,7 +42,7 @@ public class Interactions {
         if (Gdx.input.isKeyPressed(Input.Keys.A)) {
             for (Crop crop : map.getCrops()) {
                 if (player.facingTile().getX() == crop.getX() && player.facingTile().getY() == crop.getY()
-                        && crop.getCropStage() == 4) {
+                        && crop.isReadyToCollect()) {
                     System.out.println("picked up a crop");
                     map.setPlantsHarvested(map.getPlantsHarvested() + 1);
                     map.getCrops().remove(crop);
@@ -51,6 +51,7 @@ public class Interactions {
             }
         }
     }
+
     /**
      * handles planting seed logic
      * 
@@ -58,29 +59,28 @@ public class Interactions {
      * @param player well, the player's character
      */
 
-    public static void handlePlantSeed(GameMap map, Player player){
+    public static void handlePlantSeed(GameMap map, Player player) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.A) && map.getSeedsCount() > 0) {
-                for (Soil soil : map.getSoil()) {
-                    int intSoilX = Math.round(soil.getX());
-                    int intSoilY = Math.round(soil.getY());
+            for (Soil soil : map.getSoil()) {
+                int intSoilX = Math.round(soil.getX());
+                int intSoilY = Math.round(soil.getY());
 
-                    for (Crop crop : map.getCrops()) {
-                        if (Math.round(crop.getX()) == intSoilX &&
+                for (Crop crop : map.getCrops()) {
+                    if (Math.round(crop.getX()) == intSoilX &&
                             Math.round(crop.getY()) == intSoilY) {
-                            break;
-                        }
-                    }
-                    if (player.facingTile().getX() == soil.getX() && player.facingTile().getY() == soil.getY()
-                            && !map.isFenceOnTile(intSoilX, intSoilY)
-                            && map.getOneDebrisTile(intSoilX, intSoilY) == null
-                            && map.getOnePathTile(intSoilX, intSoilY) == null)
-                            {
-                        System.out.println("planted a crop");
-                        Carrot Carrot = new Carrot(Math.round(soil.getX()), Math.round(soil.getY()));
-                        map.getCrops().add(Carrot);
-                        map.setSeedsCount(map.getSeedsCount() - 1);
                         break;
                     }
+                }
+                if (player.facingTile().getX() == soil.getX() && player.facingTile().getY() == soil.getY()
+                        && !map.isTileBlocked(intSoilX, intSoilY, null)
+                        && map.getOneDebrisTile(intSoilX, intSoilY) == null
+                        && map.getOnePathTile(intSoilX, intSoilY) == null) {
+                    System.out.println("planted a crop");
+                    Carrot Carrot = new Carrot(intSoilX, intSoilY);
+                    map.getCrops().add(Carrot);
+                    map.setSeedsCount(map.getSeedsCount() - 1);
+                    break;
+                }
             }
         }
     }
@@ -120,6 +120,9 @@ public class Interactions {
         if (player.collectedWateringCan()) {
             for (Crop crop : gameMap.getCrops()) {
                 crop.setCropTimer(0);
+                if (crop.getCropStage() == 3) {
+                    crop.setReadyToCollect(true);
+                }
             }
             player.setCollectedWateringCan(false);
         }

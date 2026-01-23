@@ -1,32 +1,30 @@
     package de.tum.cit.aet.valleyday.map;
 
-    import java.nio.file.Path;
     import java.util.ArrayList;
-    import java.util.Arrays;
-    import java.util.List;
+import java.util.Arrays;
+import java.util.List;
 
-    import com.badlogic.gdx.Gdx;
-    import com.badlogic.gdx.math.Vector2;
-    import com.badlogic.gdx.physics.box2d.World;
-    import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.World;
 
-    import de.tum.cit.aet.valleyday.ValleyDayGame;
-    import de.tum.cit.aet.valleyday.map.animals.Animal;
-    import de.tum.cit.aet.valleyday.map.animals.Birdy;
-    import de.tum.cit.aet.valleyday.map.animals.Chicken;
-    import de.tum.cit.aet.valleyday.map.animals.Snail;
-    import de.tum.cit.aet.valleyday.map.elementOfMap.Chest;
-    import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
-    import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
-    import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
-    import de.tum.cit.aet.valleyday.map.item.Carrot;
-    import de.tum.cit.aet.valleyday.map.item.Crop;
-    import de.tum.cit.aet.valleyday.map.item.Fertilizer;
-    import de.tum.cit.aet.valleyday.map.item.Soil;
-    import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
-    import de.tum.cit.aet.valleyday.map.item.Shovel;
-    import de.tum.cit.aet.valleyday.map.item.WateringCan;
-    import de.tum.cit.aet.valleyday.map.item.PathTile;
+import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.map.animals.Animal;
+import de.tum.cit.aet.valleyday.map.animals.Birdy;
+import de.tum.cit.aet.valleyday.map.animals.Chicken;
+import de.tum.cit.aet.valleyday.map.animals.Snail;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Chest;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
+import de.tum.cit.aet.valleyday.map.item.Carrot;
+import de.tum.cit.aet.valleyday.map.item.Crop;
+import de.tum.cit.aet.valleyday.map.item.Fertilizer;
+import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
+import de.tum.cit.aet.valleyday.map.item.PathTile;
+import de.tum.cit.aet.valleyday.map.item.Shovel;
+import de.tum.cit.aet.valleyday.map.item.Soil;
+import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
     /**
      * Represents the game map.
@@ -310,6 +308,11 @@
             // other check for other classes
             if (debrisTiles[x][y] != null) {
                 return true;
+            }
+            for (Crop crop : crops){
+                if (Math.round(crop.getX()) == x && Math.round(crop.getY()) == y){
+                    return true;
+                }
             }
             if (isAnimalOnTile(x, y, self)) {
                 return true;

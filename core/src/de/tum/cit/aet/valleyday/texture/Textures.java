@@ -26,9 +26,8 @@ public class Textures {
     public static final TextureRegion[] CARROT_STAGES = {
         SpriteSheet.CarrotSeed.at(1, 1),
         SpriteSheet.BASICS.at(6, 9),
-        SpriteSheet.BASICS.at(5, 9),
         SpriteSheet.BASICS.at(4, 9),
-        SpriteSheet.BASICS.at(3, 11)
+        SpriteSheet.BASICS.at(7,12)
     };
 
     public static final TextureRegion LOG = SpriteSheet.TILEMAP.at(9, 11);
