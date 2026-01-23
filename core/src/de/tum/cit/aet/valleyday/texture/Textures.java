@@ -38,5 +38,9 @@ public class Textures {
     public static final TextureRegion FENCE_TR = SpriteSheet.TILEMAP.at(4, 11);
     public static final TextureRegion FENCE_MR = SpriteSheet.TILEMAP.at(5, 11);
     public static final TextureRegion FENCE_BR = SpriteSheet.TILEMAP.at(6, 11);
+
+    public static final TextureRegion SOIL = SpriteSheet.SOIL.at(1, 1);
+    public static final TextureRegion PATH = SpriteSheet.TILEMAP.at(4, 8);
+
     
 }

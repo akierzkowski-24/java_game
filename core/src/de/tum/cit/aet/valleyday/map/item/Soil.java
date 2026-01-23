@@ -4,10 +4,12 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import de.tum.cit.aet.valleyday.texture.Textures;
 
+import de.tum.cit.aet.valleyday.map.GameMap;
+
 /**
  * flowers are a static object in the background
  */
-public class Flowers extends GeneralObject {
+public class Soil extends GeneralObject {
 
     /**
      * Create flowers at the given position.
@@ -15,13 +17,15 @@ public class Flowers extends GeneralObject {
      * @param x     The X position.
      * @param y     The Y position.
      */
-    public Flowers(float x, float y) {
+    GameMap map;
+    public Soil(float x, float y, GameMap map) {
         super(x, y);
+        this.map = map;
     }
 
     @Override
     public TextureRegion getCurrentAppearance() {
-        return Textures.FLOWERS;
+        return Textures.SOIL;
     }
 
 }

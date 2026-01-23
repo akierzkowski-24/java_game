@@ -1,6 +1,7 @@
     package de.tum.cit.aet.valleyday.map;
 
-    import java.util.ArrayList;
+    import java.nio.file.Path;
+import java.util.ArrayList;
     import java.util.Arrays;
     import java.util.List;
 
@@ -17,13 +18,14 @@
     import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
     import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
     import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
-import de.tum.cit.aet.valleyday.map.item.Carrot;
+    import de.tum.cit.aet.valleyday.map.item.Carrot;
     import de.tum.cit.aet.valleyday.map.item.Crop;
     import de.tum.cit.aet.valleyday.map.item.Fertilizer;
-import de.tum.cit.aet.valleyday.map.item.Flowers;
-import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
+    import de.tum.cit.aet.valleyday.map.item.Soil;
+    import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
     import de.tum.cit.aet.valleyday.map.item.Shovel;
     import de.tum.cit.aet.valleyday.map.item.WateringCan;
+    import de.tum.cit.aet.valleyday.map.item.PathTile;
 
     /**
      * Represents the game map.
@@ -71,7 +73,7 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
         private final List<Crop> crops = new ArrayList<>();
         //private final Crop crop;
 
-        private final Flowers[][] flowers;
+        private final Soil[][] flowers;
         // The map blueprint
         private final MapBlueprint blueprint;
 
@@ -84,6 +86,8 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
         private Debris[][] debrisTiles;
         // fence tiles array contains positions of fences on X x Y
         private Fence[][] fenceTiles;
+        // patht tiles array contains boolean of where our generated pathTiles are
+        private PathTile[][] pathTiles;
 
         // lists containing items under debris (not visible at first)
         private final List<Fertilizer> fertilizers = new ArrayList<>();
@@ -102,7 +106,7 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
             // Create a chest in the middle of the map
             this.chest = new Chest(world, 3, 3);
             // Create flowers in a 7x7 grid
-            this.flowers = new Flowers[7][7];
+            this.flowers = new Soil[7][7];
             // just leave blueprint null here
             this.snail = new Snail(world, 3, 5, player);
             this.debrisTiles = null;
@@ -116,7 +120,7 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
 
             for (int i = 0; i < flowers.length; i++) {
                 for (int j = 0; j < flowers[i].length; j++) {
-                    this.flowers[i][j] = new Flowers(i, j);
+                    this.flowers[i][j] = new Soil(i, j, this);
                 }
             }
         }
@@ -168,12 +172,13 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
                 fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY(), blueprint.getWidth(), blueprint.getHeight());
             }
 
-            this.flowers = new Flowers[w][h];
+            this.flowers = new Soil[w][h];
             for (int x = 0; x < w; x++) {
                 for (int y = 0; y < h; y++) {
-                    this.flowers[x][y] = new Flowers(x, y);
+                    this.flowers[x][y] = new Soil(x, y, this);
                 }
             }
+            generatePaths();
         }
 
         /**
@@ -336,7 +341,84 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
 
             return col[y] != null;
         }
+    // generates a path based on the amounts of fences in rows and columns
+    public void generatePaths() {
+        int w = blueprint.getWidth();
+        int h = blueprint.getHeight();
 
+        pathTiles = new PathTile[w][h];
+
+        // Saves all available columns for paths
+        List<Integer> okCols = new ArrayList<>();
+        for (int x = 0; x < w; x++) {
+            int fenceCount = 0;
+            for (int y = 0; y < h; y++) {
+                if (fenceTiles[x][y] != null) fenceCount++;
+            }
+            if (fenceCount <= 2) okCols.add(x);
+        }
+
+        // Saves all available rows for paths
+        List<Integer> okRows = new ArrayList<>();
+        for (int y = 0; y < h; y++) {
+            int fenceCount = 0;
+            for (int x = 0; x < w; x++) {
+                if (fenceTiles[x][y] != null) fenceCount++;
+            }
+            if (fenceCount <= 2) okRows.add(y);
+        }
+
+        // Pick indices: smallest, middle, largest
+        int[] chosenCols = pick3(okCols);
+        int[] chosenRows = pick3(okRows);
+
+        // Spawn paths on chosen columns
+        for (int i = 0; i < chosenCols.length; i++) {
+            int x = chosenCols[i];
+            if (x == -1) continue;
+            for (int y = 0; y < h; y++) {
+                if (fenceTiles[x][y] == null) {
+                    pathTiles[x][y] = new PathTile(x, y);
+                }
+            }
+        }
+
+        // Spawn paths on chosen rows
+        for (int i = 0; i < chosenRows.length; i++) {
+            int y = chosenRows[i];
+            if (y == -1) continue;
+            for (int x = 0; x < w; x++) {
+                if (fenceTiles[x][y] == null) {
+                    pathTiles[x][y] = new PathTile(x, y);
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns up to 3 indices spread out: [smallest, middle, largest]
+     * If list has <3 items, it returns what it can and fills the rest with -1.
+     */
+    private int[] pick3(List<Integer> list) {
+        int[] res = new int[]{-1, -1, -1};
+        if (list == null || list.isEmpty()) return res;
+
+        int n = list.size();
+        if (n == 1) {
+            res[0] = list.get(0);
+            return res;
+        }
+        if (n == 2) {
+            res[0] = list.get(0);
+            res[2] = list.get(1);
+            return res;
+        }
+
+        res[0] = list.get(0);         
+        res[1] = list.get(n / 2);      
+        res[2] = list.get(n - 1);     
+        return res;
+    }
         /** Returns the player on the map. */
         public Player getPlayer() {
             return player;
@@ -348,7 +430,7 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
         }
 
         /** Returns the flowers on the map. */
-        public List<Flowers> getFlowers() {
+        public List<Soil> getSoil() {
             return Arrays.stream(flowers).flatMap(Arrays::stream).toList();
         }
 
@@ -402,6 +484,7 @@ import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
             return RemainingDaylight;
         }
         
-        
-
+        public PathTile[][] getPathTiles(){
+            return pathTiles;
+        }
     }

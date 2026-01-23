@@ -14,7 +14,8 @@ import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.animals.Snail;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
-import de.tum.cit.aet.valleyday.map.item.Flowers;
+import de.tum.cit.aet.valleyday.map.item.Soil;
+import de.tum.cit.aet.valleyday.map.item.PathTile;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
 import de.tum.cit.aet.valleyday.texture.Drawable;
@@ -127,10 +128,21 @@ public class GameScreen implements Screen {
         // things appear on top)
         // You may want to add a method to GameMap to return all the drawables in the
         // correct order
-        for (Flowers flowers : map.getFlowers()) {
-            draw(spriteBatch, flowers);
+        for (Soil soil : map.getSoil()) {
+            draw(spriteBatch, soil);
 
         }
+        for (int x = 0; x < map.getPathTiles().length; x++) {
+            for (int y = 0; y < map.getPathTiles()[0].length; y++) {
+                if (map.getPathTiles()[x][y] != null) {
+                    draw(spriteBatch, map.getPathTiles()[x][y]);
+                }
+                if (map.getPathTiles()[x][y] != null) {
+                    draw(spriteBatch, map.getPathTiles()[x][y]);
+                }
+            }
+        }
+
         /**
          * goes over each array of the map range and checks whether our saved coordinate
          * is
@@ -164,6 +176,7 @@ public class GameScreen implements Screen {
         for (Crop crop : map.getCrops()) {
             draw(spriteBatch, crop);
         }
+
 
         //(spriteBatch, map.getExit(), 0.5f);
         draw(spriteBatch, map.getChest());

@@ -36,7 +36,9 @@ public enum SpriteSheet {
 
     FERTILIZER("bronze_fertilizer_16x16.png", 16, 16),
 
-    TILEMAP("tilemap_packed.png", 16, 16);
+    TILEMAP("tilemap_packed.png", 16, 16),
+
+    SOIL("SOIL.png", 16, 16);
 
 
     
