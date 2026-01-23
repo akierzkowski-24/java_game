@@ -25,8 +25,10 @@ public class Interactions {
         Player player = map.getPlayer();
 
         handleTools(map, player);
-        handleContextAction(map, player);
-        handlePlantSeed(map, player);
+        boolean harvested = handleContextAction(map, player);
+        if (!harvested) {
+            handlePlantSeed(map, player);
+        }
 
     }
 
@@ -38,7 +40,7 @@ public class Interactions {
      * @param player well, the player's character
      */
 
-    public static void handleContextAction(GameMap map, Player player) {
+    public static boolean handleContextAction(GameMap map, Player player) {
         if (Gdx.input.isKeyPressed(Input.Keys.A)) {
             for (Crop crop : map.getCrops()) {
                 if (player.facingTile().getX() == crop.getX() && player.facingTile().getY() == crop.getY()
@@ -46,10 +48,11 @@ public class Interactions {
                     System.out.println("picked up a crop");
                     map.setPlantsHarvested(map.getPlantsHarvested() + 1);
                     map.getCrops().remove(crop);
-                    break;
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     /**
@@ -65,13 +68,16 @@ public class Interactions {
                 int intSoilX = Math.round(soil.getX());
                 int intSoilY = Math.round(soil.getY());
 
+                boolean isOccupiedByCrop = false;
                 for (Crop crop : map.getCrops()) {
                     if (Math.round(crop.getX()) == intSoilX &&
                             Math.round(crop.getY()) == intSoilY) {
+                        isOccupiedByCrop = true;
                         break;
                     }
                 }
                 if (player.facingTile().getX() == soil.getX() && player.facingTile().getY() == soil.getY()
+                        && !isOccupiedByCrop
                         && !map.isTileBlocked(intSoilX, intSoilY, null)
                         && map.getOneDebrisTile(intSoilX, intSoilY) == null
                         && map.getOnePathTile(intSoilX, intSoilY) == null) {
@@ -121,6 +127,7 @@ public class Interactions {
             for (Crop crop : gameMap.getCrops()) {
                 crop.setCropTimer(0);
                 if (crop.getCropStage() == 3) {
+                    crop.setCropStage(2);
                     crop.setReadyToCollect(true);
                 }
             }
@@ -139,7 +146,10 @@ public class Interactions {
         }
         if (player.collectedFertilizer()) {
             for (Crop crop : gameMap.getCrops()) {
-                crop.setCropStage(Math.min(crop.getCropStage() + 1, 3));
+                crop.setCropStage(Math.min(crop.getCropStage() + 1, 2));
+                if(crop.getCropStage() == 2){
+                    crop.setReadyToCollect(true);
+                }
             }
             player.setCollectedFertilizer(false);
         }

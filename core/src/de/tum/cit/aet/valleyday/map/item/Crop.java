@@ -28,20 +28,20 @@ public abstract class Crop implements Drawable {
     public void tick(float frameTime) {
         elapsedTime += frameTime;
 
+        // 0 is seeds, 1 is sprout, 2 is mature, 3 is rotten
         if (cropStage == 0 && elapsedTime >= 20f) {
             cropStage = 1;
             elapsedTime = 0;
         } else if (cropStage == 1 && elapsedTime >= 30f) {
             cropStage = 2;
             elapsedTime = 0;
-        } else if (cropStage == 2 && elapsedTime >= 30f) {
-            cropStage = 3;
-            elapsedTime = 0;
             readyToCollect = true;
+        } 
+        if (cropStage == 2){
             cropTimer += frameTime;
         }
-
         if (cropTimer > 60f) {
+            cropStage = 3;
             // set the crop to rotten
             readyToCollect = false;
         }
