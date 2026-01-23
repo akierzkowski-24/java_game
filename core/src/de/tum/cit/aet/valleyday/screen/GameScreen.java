@@ -83,7 +83,7 @@ public class GameScreen implements Screen {
 
         // Update the map state(if the game is not paused)
         if (!game.isPaused()) {
-            if (map.getRemainingDaylight() <= 0) {
+            if (map.getRemainingDaylight() <= 0 || map.getPlayer().hasEncounteredAnimal()) {
                 game.goToMenu();
             }
             map.tick(frameTime);
@@ -176,14 +176,8 @@ public class GameScreen implements Screen {
             else{
                 draw(spriteBatch, animal);
             }
-        }
-        //draw(spriteBatch, map.getSnail(), 0.50f);
-        //draw(spriteBatch, map.getBirdy());
-        //draw(spriteBatch, map.getChicken());
-        
+        } 
        
-
-
         // Finish drawing, i.e. send the drawn items to the graphics card
         spriteBatch.end();
     }

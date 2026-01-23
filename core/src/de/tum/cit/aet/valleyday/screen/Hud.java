@@ -2,9 +2,11 @@ package de.tum.cit.aet.valleyday.screen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.texture.Textures;
 
 
 /**
@@ -41,6 +43,10 @@ public class Hud {
         // Draw the HUD elements
         font.draw(spriteBatch, "Time Left: " + Math.round(map.getRemainingDaylight()) , 10, Gdx.graphics.getHeight() - 40);
         font.draw(spriteBatch, "Press Esc to Pause!", 10, Gdx.graphics.getHeight() - 10);
+        if (map.getPlayer().hasShovel()){
+            spriteBatch.draw(Textures.SHOVEL, 0, Gdx.graphics.getHeight() - 110, 40, 40);
+        }
+        
         // Finish drawing
         spriteBatch.end();
     }

@@ -34,7 +34,7 @@ public enum SpriteSheet {
     // The fences spritesheet
     FENCE_GATE("Fance_Gate.png", 48, 24),
 
-    FERTILIZER("fertilizer_16x16.png", 16, 16),
+    FERTILIZER("bronze_fertilizer_16x16.png", 16, 16),
 
     TILEMAP("tilemap_packed.png", 16, 16);
 

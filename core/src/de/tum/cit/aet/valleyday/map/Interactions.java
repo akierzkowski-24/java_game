@@ -10,6 +10,14 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
 public class Interactions {
 
+    /**
+     * updates interactions every frame
+     * checks if we need to handle tool pickups or other actions
+     * 
+     * @param map       the current map
+     * @param deltaTime time passed
+     */
+
     public static void update(GameMap map, float deltaTime) {
         Player player = map.getPlayer();
 
@@ -17,6 +25,14 @@ public class Interactions {
         handleContextAction(map, player);
 
     }
+
+    /**
+     * handles what happens when you press the action key
+     * right now it just checks if we can harvest a mature crop in front of us.
+     * 
+     * @param map    where the crops are
+     * @param player well, the player's character
+     */
 
     public static void handleContextAction(GameMap map, Player player) {
         if (Gdx.input.isKeyPressed(Input.Keys.A)) {
@@ -30,6 +46,14 @@ public class Interactions {
             }
         }
     }
+
+    /**
+     * logic for picking up tools from the ground
+     * handles shovels, watering cans and fertilizer effects when walked over
+     * 
+     * @param gameMap map with all the items
+     * @param player  the player collecting stuff
+     */
 
     public static void handleTools(GameMap gameMap, Player player) {
 
@@ -53,6 +77,13 @@ public class Interactions {
                 gameMap.getWateringCans().remove(wateringCan);
                 break;
             }
+        }
+
+        if (player.collectedWateringCan()) {
+            for (Crop crop : gameMap.getCrops()) {
+                crop.setCropTimer(0);
+            }
+            player.setCollectedWateringCan(false);
         }
 
         for (Fertilizer fertilizer : gameMap.getFertilizers()) {

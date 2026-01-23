@@ -33,7 +33,6 @@ public class Player implements Drawable {
     // Sets up the directions naming
     private final int UP = 3, DOWN = 1, LEFT = 4, RIGHT = 2;
     private int facingDirection = 1;
-    //private int facingDirection = 1;
 
     // State checkers
     private boolean isRemovingDebris = false;
@@ -119,6 +118,13 @@ public class Player implements Drawable {
 
     }
 
+    /**
+     * handles keyboard input and sets velocity
+     * checks for direction keys and action keys
+     * 
+     * @param velocity  vector to modify
+     * @param frameTime time passed
+     */
     public void handleInput(Vector2 velocity, float frameTime) {
 
         // not allowed to do anything after encounter
@@ -127,12 +133,8 @@ public class Player implements Drawable {
         }
 
         // Skips the functions and checks if a key has been pressed
-        //isRemovingDebris = Gdx.input.isKeyPressed(Input.Keys.D);
         isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
-        isShooing = Gdx.input.isKeyPressed(Input.Keys.S);
-
-
-       
+        isShooing = Gdx.input.isKeyPressed(Input.Keys.S);       
         
         if(Gdx.input.isKeyPressed(Input.Keys.D)){
             debrisTimer += frameTime;
@@ -153,7 +155,7 @@ public class Player implements Drawable {
         if (Gdx.input.isKeyPressed(Input.Keys.D) || isHarvesting) {
             velocity.set(0, 0);
             isWalking = false;
-            return; // Exit method early so arrow keys are ignored
+            return; // ignoring arrow keys
         }
 
         // Handle vertical movement, up and down
@@ -276,7 +278,12 @@ public class Player implements Drawable {
     }   
 
 
-    // Returns the position of the file the player is actually facing (for context actions)
+    /**
+     * calculates the position of the tile in front of the player
+     * used for context actions like harvesting
+     * 
+     * @return position object
+     */
     public Position facingTile(){
         // added rounding due to wrong approximations before
         int currentX = Math.round(this.getX());
@@ -297,6 +304,11 @@ public class Player implements Drawable {
         }
     }
 
+    /**
+     * gets the current tile coordinates of the player
+     * 
+     * @return position object
+     */
     public Position currentPosition(){
         return new Position(Math.round(getX()), Math.round(getY()));
     }
@@ -368,7 +380,7 @@ public class Player implements Drawable {
         this.collectedFertilizer = collectedFertilizer;
     }
 
-    public boolean isEncounteredAnimal() {
+    public boolean hasEncounteredAnimal() {
         return encounteredAnimal;
     }
 
