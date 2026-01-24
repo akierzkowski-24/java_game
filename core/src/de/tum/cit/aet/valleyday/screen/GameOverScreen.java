@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.audio.SoundEffect;
 
 /**
  * The GameOverScreen class is responsible for displaying the screen after a player lost the game.
@@ -30,6 +31,7 @@ public class GameOverScreen implements Screen {
      * @param game The main game class, used to access global resources and methods.
      */
     public GameOverScreen(ValleyDayGame game) {
+        SoundEffect.LOST_GAME.play();
         var camera = new OrthographicCamera();
         camera.zoom = 1.5f; // Set camera zoom for a closer view
 

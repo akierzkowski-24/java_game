@@ -15,6 +15,8 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.audio.MusicTrack;
+import de.tum.cit.aet.valleyday.audio.SoundEffect;
 
 /**
  * The Victory class is responsible for displaying the Victory screen of the game.
@@ -30,6 +32,9 @@ public class VictoryScreen implements Screen {
      * @param game The main game class, used to access global resources and methods.
      */
     public VictoryScreen(ValleyDayGame game) {
+
+        MusicTrack.CHILLBGMUSIC.stop();
+        SoundEffect.WON_GAME.play();
         var camera = new OrthographicCamera();
         camera.zoom = 1.5f; // Set camera zoom for a closer view
 

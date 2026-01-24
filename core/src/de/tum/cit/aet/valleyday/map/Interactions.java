@@ -3,7 +3,7 @@ package de.tum.cit.aet.valleyday.map;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
-import de.tum.cit.aet.valleyday.map.animals.Animal;
+import de.tum.cit.aet.valleyday.audio.SoundEffect;
 import de.tum.cit.aet.valleyday.map.item.Carrot;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
@@ -47,6 +47,7 @@ public class Interactions {
                         && crop.isReadyToCollect()) {
                     System.out.println("picked up a crop");
                     map.setPlantsHarvested(map.getPlantsHarvested() + 1);
+                    SoundEffect.HARVEST.play();
                     map.getCrops().remove(crop);
                     return true;
                 }
@@ -108,6 +109,7 @@ public class Interactions {
                 System.out.println("Picked up a Shovel!");
                 // removes the shovel that player stepped on and brakes the loop
                 gameMap.getShovels().remove(shovel);
+                SoundEffect.TOOL_COLLECT.play();
                 break;
             }
         }
@@ -119,6 +121,7 @@ public class Interactions {
                 System.out.println("Picked up a Watering can!");
                 // removes the watering can that player stepped on and brakes the loop
                 gameMap.getWateringCans().remove(wateringCan);
+                SoundEffect.TOOL_COLLECT.play();
                 break;
             }
         }
@@ -141,6 +144,7 @@ public class Interactions {
                 System.out.println("Picked up a fertilizer!");
                 // removes the fertilizer that player stepped on and brakes the loop
                 gameMap.getFertilizers().remove(fertilizer);
+                SoundEffect.TOOL_COLLECT.play();
                 break;
             }
         }

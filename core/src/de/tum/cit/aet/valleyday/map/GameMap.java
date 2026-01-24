@@ -5,10 +5,12 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
+import de.tum.cit.aet.valleyday.audio.SoundEffect;
 import de.tum.cit.aet.valleyday.map.animals.Animal;
 import de.tum.cit.aet.valleyday.map.animals.Birdy;
 import de.tum.cit.aet.valleyday.map.animals.Chicken;
@@ -95,6 +97,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         private boolean carrotSeed = false;
         // Number of seeds in hand
         private int seedsCount = 2;
+        private boolean music = false;
 
 
 
@@ -267,6 +270,24 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         public void interactWithDebris(Position pos) {
             int x = pos.getX(); 
             int y = pos.getY();
+          
+
+            if (Gdx.input.isKeyPressed(Input.Keys.D)) {
+                // 1. Logic WHILE holding the key
+                if (!music) {
+                    // This only runs ONCE when you first start pressing
+                    System.out.println("playy");
+                    SoundEffect.DEBRIS_REMOVE.play();
+                    music = true; // Mark as playing
+                }
+            } else {
+                // 2. Logic when key is RELEASED (NOT holding D)
+                if (music) {
+                    // Only stop if it WAS playing
+                    SoundEffect.DEBRIS_REMOVE.stop();
+                    music = false; // Reset flag so it can play again next press
+                }
+            }
 
             Debris debris = debrisTiles[x][y];
             // check if there is anything to remove at all
@@ -297,6 +318,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
             debris.destroyBody(world);
             debrisTiles[x][y] = null;
+            music = false;
         }
 
         // general check if a tile is blocked

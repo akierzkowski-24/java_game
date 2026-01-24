@@ -13,7 +13,12 @@ import com.badlogic.gdx.audio.Music;
  */
 public enum MusicTrack {
     
-    BACKGROUND("background.mp3", 0.2f);
+    BACKGROUND("background.mp3", 0.2f),
+    MENU("menu.mp3", 0.1f),
+    CHILLBGMUSIC("chillBGMusic.mp3", 0.1f);
+    
+
+    
     
     /** The music file owned by this variant. */
     private final Music music;
@@ -30,5 +35,9 @@ public enum MusicTrack {
      */
     public void play() {
         this.music.play();
+    }
+
+    public void stop(){
+        this.music.stop();
     }
 }
