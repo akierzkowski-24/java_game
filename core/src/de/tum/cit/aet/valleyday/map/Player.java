@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
+import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.World;
 
 import de.tum.cit.aet.valleyday.texture.Animations;
@@ -46,6 +47,8 @@ public class Player implements Drawable {
     private boolean collectedWateringCan = false;
     private boolean collectedFertilizer = false;
     private boolean encounteredAnimal = false;
+    private float encounteredAnimalTimer = 0f;
+    private Body body;
 
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
@@ -69,7 +72,7 @@ public class Player implements Drawable {
         // Set the initial position of the body.
         bodyDef.position.set(startX, startY);
         // Create the body in the world using the body definition.
-        Body body = world.createBody(bodyDef);
+        this.body = world.createBody(bodyDef);
         // Now we need to give the body a shape so the physics engine knows how to
         // collide with it.
         // We'll use a circle shape for the player.
@@ -129,6 +132,11 @@ public class Player implements Drawable {
 
         // not allowed to do anything after encounter
         if (encounteredAnimal) {
+            velocity.x = -3f;
+            for (Fixture fixture : body.getFixtureList()) {
+                fixture.setSensor(true);
+            }
+            encounteredAnimalTimer += frameTime;
             return;
         }
 
@@ -200,7 +208,7 @@ public class Player implements Drawable {
 
 
         if (encounteredAnimal){
-            return Animations.CHARACTER_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
+            return Animations.CHARACTER_SHOOOING_LEFT.getKeyFrame(this.elapsedTime, true);
         }
         // We check the direction the character is facing/last faced
         switch (facingDirection) {
@@ -395,6 +403,11 @@ public class Player implements Drawable {
     public void setHarvesting(boolean isHarvesting) {
         this.isHarvesting = isHarvesting;
     }
+
+    public float getEncounteredAnimalTimer() {
+        return encounteredAnimalTimer;
+    }
+    
 
     
 }
