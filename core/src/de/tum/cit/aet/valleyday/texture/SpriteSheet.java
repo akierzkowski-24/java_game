@@ -40,7 +40,10 @@ public enum SpriteSheet {
 
     SOIL("SOIL.png", 16, 16),
 
-    CarrotSeed("carrotSeed.png", 16, 16);
+    CarrotSeed("carrotSeed.png", 16, 16),
+
+    DEBRIS_TILES("debrisTiles.png", 16, 16);
+
 
 
 

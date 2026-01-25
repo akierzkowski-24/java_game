@@ -159,6 +159,9 @@ public class GameScreen implements Screen {
                 if (map.getFenceTiles()[x][y] != null) {
                     draw(spriteBatch, map.getFenceTiles()[x][y]);
                 }
+                if (map.getRockTiles()[x][y] != null) {
+                    draw(spriteBatch, map.getRockTiles()[x][y]);
+                }
             }
         }
 

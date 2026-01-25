@@ -19,6 +19,7 @@ import de.tum.cit.aet.valleyday.map.elementOfMap.Chest;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Rock;
 import de.tum.cit.aet.valleyday.map.item.Carrot;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
@@ -85,6 +86,8 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
         // debris tiles array contains positions of debrises on X x Y
         private Debris[][] debrisTiles;
+        // debris Rock tiles array contains positions of Rocks(types of debris) on X x Y
+        private Rock[][] rockTiles;
         // fence tiles array contains positions of fences on X x Y
         private Fence[][] fenceTiles;
         // patht tiles array contains boolean of where our generated pathTiles are
@@ -126,6 +129,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             this.birdy = null;
             this.fenceTiles = null;
             this.chicken = null;
+            this.rockTiles = null;
             //this.crop = null;
             if (this.snail != null)
                 this.animals.add(this.snail);
@@ -151,7 +155,6 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             if (start == null) {
                 throw new IllegalStateException("Entrance does not exist");
             }
-
             this.player = new Player(this.world, start.getX(), start.getY());
             this.chest = new Chest(world, start.getX() + 1, start.getY());
             this.snail = new Snail(this.world, 3, 5, player);
@@ -172,12 +175,20 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             // Creates boolean array of widths and heights of the whole map size
             this.debrisTiles = new Debris[w][h];
             this.fenceTiles = new Fence[w][h];
+            this.rockTiles  = new Rock[w][h];
 
             // Sets true to only the positions where there are debris and fences according
             // to .properties
             for (Position p : blueprint.getDebris()) {
                 ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
-                debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
+                if (item != ItemUnderDebris.SHOVEL && Math.random() < 0.25) {
+                    rockTiles[p.getX()][p.getY()] = new Rock(world, p.getX(), p.getY(), item);
+                    
+                }
+                else{
+                    debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
+                }
+                
 
             }
             for (Position p : blueprint.getFences()) {
@@ -270,34 +281,61 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         public void interactWithDebris(Position pos) {
             int x = pos.getX(); 
             int y = pos.getY();
-          
 
-            if (Gdx.input.isKeyPressed(Input.Keys.D)) {
-                // 1. Logic WHILE holding the key
-                if (!music) {
-                    // This only runs ONCE when you first start pressing
-                    System.out.println("playy");
-                    SoundEffect.DEBRIS_REMOVE.play();
+            Debris debris = debrisTiles[x][y];
+            Rock rock = rockTiles[x][y];
+
+        // 1. Logic WHILE holding the key
+          if (Gdx.input.isKeyPressed(Input.Keys.D)) {
+            // Sounds for removing sand debris (with shovel vs without shovel)
+            if (debris != null) {
+
+                if (!music && player.hasShovel()) { 
+                    System.out.println("play sand_shovel");
+                    SoundEffect.SHOVEL_SAND_REMOVE.play();
+                    music = true; // Mark as playing
+                    
+                }
+                
+                else if (!music) {
+                    System.out.println("play sand");
+                    SoundEffect.SAND_REMOVE.play();
                     music = true; // Mark as playing
                 }
-            } else {
+                
+            }
+            // Sounds for removing rock debris
+
+               else if (rock != null) {
+                
+                if (!music && player.hasShovel()) { 
+                    System.out.println("play rock_shovel");
+                    SoundEffect.SHOVEL_ROCK_REMOVE.play();
+                    music = true; // Mark as playing
+                    
+                }
+                
+            }
+               else {
                 // 2. Logic when key is RELEASED (NOT holding D)
                 if (music) {
                     // Only stop if it WAS playing
                     SoundEffect.DEBRIS_REMOVE.stop();
+                    SoundEffect.SHOVEL_SAND_REMOVE.stop();
+                    SoundEffect.SHOVEL_ROCK_REMOVE.stop();
                     music = false; // Reset flag so it can play again next press
                 }
             }
 
-            Debris debris = debrisTiles[x][y];
+        }
+    
             // check if there is anything to remove at all
             if (debris == null) {
-                return; // there was nothing
+                 // there was no sand debris
             }
-
-            ItemUnderDebris item = debris.getItemUnderDebris();
-
-            if (item != null) {
+            else{
+                ItemUnderDebris item = debris.getItemUnderDebris();
+                if (item != null) {
                 switch (item) {
                     case EXIT:
                         this.exits.add(new Exit(x, y));
@@ -314,11 +352,45 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
                     default:
                         break;
                 }
-            }   
-
-            debris.destroyBody(world);
+            }  
+            debris.destroyBody(world); 
             debrisTiles[x][y] = null;
             music = false;
+            }
+            // rock remove logic (only allows when player has a shovel)
+            if (player.hasShovel()) {
+        
+                if (rock == null) {
+                    // there was no rock debris
+                }
+                else{
+                    ItemUnderDebris item2 = rock.getItemUnderDebris();
+                    if (item2 != null) {
+                    switch (item2) {
+                        case EXIT:
+                            this.exits.add(new Exit(x, y));
+                            break;
+                        case FERTILIZER:
+                            this.fertilizers.add(new Fertilizer(x, y));
+                            break;
+                        case SHOVEL:
+                            this.shovels.add(new Shovel(x, y));
+                            break;
+                        case WATERING_CAN:
+                            this.wateringCans.add(new WateringCan(x, y));
+                            break; 
+                        default:
+                            break;
+                    }
+
+                } 
+                    
+                    rock.destroyBody(world);
+                    rockTiles[x][y] = null;
+                    music = false;
+                }
+        }
+
         }
 
         // general check if a tile is blocked
@@ -329,6 +401,10 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
             // other check for other classes
             if (debrisTiles[x][y] != null) {
+                return true;
+            }
+            
+            if (rockTiles[x][y] != null) {
                 return true;
             }
             /*
@@ -387,7 +463,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             for (int y = 0; y < h; y++) {
                 if (fenceTiles[x][y] != null) fenceCount++;
             }
-            if (fenceCount <= 2) okCols.add(x);
+            if (fenceCount <= 4) okCols.add(x);
         }
 
         // Saves all available rows for paths
@@ -576,6 +652,12 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         public PathTile getOnePathTile(int x, int y){
             return pathTiles[x][y];
         }
+
+        public Rock[][] getRockTiles() {
+            return rockTiles;
+        }
+
+        
 
 
         

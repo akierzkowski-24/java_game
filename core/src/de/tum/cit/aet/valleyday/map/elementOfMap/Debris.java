@@ -29,7 +29,7 @@ public class Debris extends ElementWithHitbox{
     
     @Override
     public TextureRegion getCurrentAppearance() {
-        return Textures.LOG;
+        return Textures.SAND;
     }
 
     public ItemUnderDebris getItemUnderDebris() {

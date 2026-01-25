@@ -43,6 +43,11 @@ public class Textures {
     public static final TextureRegion PATH = SpriteSheet.TILEMAP.at(4, 8);
 
     public static final TextureRegion STAIRS_EXIT = SpriteSheet.BASIC_TILES.at(8, 2);
+    
+    public static final TextureRegion SAND = SpriteSheet.DEBRIS_TILES.at(1, 1);
+    public static final TextureRegion ROCK = SpriteSheet.DEBRIS_TILES.at(1, 2);
+
+
    
 
 

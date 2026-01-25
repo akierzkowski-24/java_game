@@ -14,7 +14,10 @@ public enum SoundEffect {
     CROP_STOLEN("stolenCrop.mp3", 0.2f),
     TOOL_COLLECT("collectWoodenItem.mp3", 0.2f),
     WON_GAME("wonGame.mp3", 0.2f),
-    LOST_GAME("lostGame.mp3", 0.2f);
+    LOST_GAME("lostGame.mp3", 0.2f),
+    SHOVEL_SAND_REMOVE("removeSandShovel.mp3", 0.2f),
+    SAND_REMOVE("removeSand.mp3", 0.2f),
+    SHOVEL_ROCK_REMOVE("removeRockShovel.ogg", 0.2f);
 
     private final Sound sound;
     private final float volume;
