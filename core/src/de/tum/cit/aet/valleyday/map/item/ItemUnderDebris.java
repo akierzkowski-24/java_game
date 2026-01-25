@@ -4,5 +4,7 @@ public enum ItemUnderDebris {
     EXIT,
     FERTILIZER,
     WATERING_CAN,
-    SHOVEL
+    SHOVEL,
+    BONUS_TIME,
+    SPEED_BOOST
 }

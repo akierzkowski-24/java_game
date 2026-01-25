@@ -85,6 +85,14 @@ public class MapBlueprint {
                 debris.add(pos);
                 itemsUnderDebris.put(pos, ItemUnderDebris.SHOVEL);
                 break;
+            case 8:
+                debris.add(pos);
+                itemsUnderDebris.put(pos, ItemUnderDebris.BONUS_TIME);
+                break;
+            case 9:
+                debris.add(pos);
+                itemsUnderDebris.put(pos, ItemUnderDebris.SPEED_BOOST);
+                break;
 
             default:
                 break;

@@ -42,7 +42,11 @@ public enum SpriteSheet {
 
     CarrotSeed("carrotSeed.png", 16, 16),
 
-    DEBRIS_TILES("debrisTiles.png", 16, 16);
+    DEBRIS_TILES("debrisTiles.png", 16, 16),
+    
+    BONUS_TIME("bonusTime.png", 16, 16),
+
+    SPEED_BOOSTER("speedBooster.png", 16, 16);
 
 
 

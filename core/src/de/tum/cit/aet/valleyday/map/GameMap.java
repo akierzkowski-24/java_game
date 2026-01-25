@@ -1,6 +1,5 @@
-    package de.tum.cit.aet.valleyday.map;
-
-    import java.util.ArrayList;
+package de.tum.cit.aet.valleyday.map;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -20,6 +19,8 @@ import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Rock;
+import de.tum.cit.aet.valleyday.map.item.BonusTime;
+import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
 import de.tum.cit.aet.valleyday.map.item.Carrot;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
@@ -109,6 +110,8 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         private final List<WateringCan> wateringCans = new ArrayList<>();
         private final List<Shovel> shovels = new ArrayList<>();
         private final List<Exit> exits = new ArrayList<>();
+        private final List<BonusTime> bonusTimes = new ArrayList<>();
+        private final List<SpeedBoost> speedBoosts = new ArrayList<>();
 
         // how much time is remaining to finish the game
         private float RemainingDaylight = 300f;
@@ -157,16 +160,34 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             }
             this.player = new Player(this.world, start.getX(), start.getY());
             this.chest = new Chest(world, start.getX() + 1, start.getY());
-            this.snail = new Snail(this.world, 3, 5, player);
-            this.birdy = new Birdy(this.world, 10, 10, player);
-            this.chicken = new Chicken(this.world, 6, 9, player);
-            if (this.snail != null)
-                this.animals.add(this.snail);
-            if (this.birdy != null)
-                this.animals.add(this.birdy);
-            if (this.chicken != null)
-                this.animals.add(this.chicken);
-        
+            this.snail = null;
+            this.birdy = null;
+            this.chicken = null;
+
+            List<Position> animalPositions = blueprint.getAnimalSpawnPositions();
+
+            int n = animalPositions.size();
+            int index = 0;
+
+            // make sure each animal exists at least once (if possible)
+            if (n > 0) animals.add(new Snail(world, animalPositions.get(index++).getX(), animalPositions.get(index-1).getY(), player));
+            if (n > 1) animals.add(new Birdy(world, animalPositions.get(index++).getX(), animalPositions.get(index-1).getY(), player));
+            if (n > 2) animals.add(new Chicken(world, animalPositions.get(index++).getX(), animalPositions.get(index-1).getY(), player));
+
+            // remaining positions random animals
+            for (; index < n; index++) {
+                Position p = animalPositions.get(index);
+                Animal animal;
+
+                switch ((int) (Math.random() * 3)) {
+                    case 0 -> animal = new Snail(world, p.getX(), p.getY(), player);
+                    case 1 -> animal = new Birdy(world, p.getX(), p.getY(), player);
+                    default -> animal = new Chicken(world, p.getX(), p.getY(), player);
+                }
+
+                animals.add(animal);
+            }
+
             //this.crop = ;
             this.crops.add(new Carrot(4, 3));
     
@@ -349,6 +370,10 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
                     case WATERING_CAN:
                         this.wateringCans.add(new WateringCan(x, y));
                         break;
+                    case BONUS_TIME:
+                        this.bonusTimes.add(new BonusTime(x, y));
+                    case SPEED_BOOST:
+                        this.speedBoosts.add(new SpeedBoost(x, y));
                     default:
                         break;
                 }
@@ -378,7 +403,11 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
                             break;
                         case WATERING_CAN:
                             this.wateringCans.add(new WateringCan(x, y));
+                        case BONUS_TIME:
+                            this.bonusTimes.add(new BonusTime(x, y));
                             break; 
+                        case SPEED_BOOST:
+                            this.speedBoosts.add(new SpeedBoost(x, y));
                         default:
                             break;
                     }
@@ -612,6 +641,9 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         public float getRemainingDaylight() {
             return RemainingDaylight;
         }
+        public void setRemainingDaylight(float RemainingDaylight) {
+            this.RemainingDaylight = RemainingDaylight;
+        }
         
         public PathTile[][] getPathTiles(){
             return pathTiles;
@@ -656,6 +688,14 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         public Rock[][] getRockTiles() {
             return rockTiles;
         }
+
+        public List<BonusTime> getBonusTimes() {
+            return bonusTimes;
+        }
+        public List<SpeedBoost> getSpeedBoosts() {
+            return speedBoosts;
+        }
+        
 
         
 

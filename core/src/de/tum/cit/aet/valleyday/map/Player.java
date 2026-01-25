@@ -46,6 +46,8 @@ public class Player implements Drawable {
     private boolean hasShovel = false;
     private boolean collectedWateringCan = false;
     private boolean collectedFertilizer = false;
+    private boolean collectedBonusTime = false;
+    private boolean collectedSpeedBoost = false;
     private boolean encounteredAnimal = false;
     private float encounteredAnimalTimer = 0f;
     private Body body;
@@ -168,13 +170,25 @@ public class Player implements Drawable {
 
         // Handle vertical movement, up and down
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            velocity.y = 2f;
+            if (collectedSpeedBoost) {
+                velocity.y = 3f;
+            }
+            else{
+                velocity.y = 2f;
+
+            }
             facingDirection = UP;
             isAKeyPressed = true;
             isWalking = true;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            velocity.y = -2f;
+            if (collectedSpeedBoost) {
+                velocity.y = -3f;
+            }
+            else{
+                velocity.y = -2f;
+
+            }
             facingDirection = DOWN;
             isAKeyPressed = true;
             isWalking = true;
@@ -182,13 +196,25 @@ public class Player implements Drawable {
 
         // Handle horizontal movement, left and right
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            velocity.x = -2f;
+            if (collectedSpeedBoost) {
+                velocity.x = -3f;
+            }
+            else{
+                velocity.x = -2f;
+
+            }
             facingDirection = LEFT;
             isAKeyPressed = true;
             isWalking = true;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            velocity.x = 2f;
+            if (collectedSpeedBoost) {
+                velocity.x = 3f;
+            }
+            else{
+                velocity.x = 2f;
+
+            }
             facingDirection = RIGHT;
             isAKeyPressed = true;
             isWalking = true;
@@ -407,6 +433,24 @@ public class Player implements Drawable {
     public float getEncounteredAnimalTimer() {
         return encounteredAnimalTimer;
     }
+
+    public boolean collectedBonusTime() {
+        return collectedBonusTime;
+    }
+
+    public void setCollectedBonusTime(boolean collectedBonusTime) {
+        this.collectedBonusTime = collectedBonusTime;
+    }
+
+    public boolean isCollectedSpeedBoost() {
+        return collectedSpeedBoost;
+    }
+
+    public void setCollectedSpeedBoost(boolean collectedSpeedBoost) {
+        this.collectedSpeedBoost = collectedSpeedBoost;
+    }
+    
+    
     
 
     

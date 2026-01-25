@@ -9,6 +9,8 @@ import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.Soil;
+import de.tum.cit.aet.valleyday.map.item.BonusTime;
+import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
 public class Interactions {
@@ -157,5 +159,35 @@ public class Interactions {
             }
             player.setCollectedFertilizer(false);
         }
+
+        for (BonusTime bonusTime : gameMap.getBonusTimes()) {
+            Position bonusTimePosition = new Position(Math.round(bonusTime.getX()), Math.round(bonusTime.getY()));
+            if (bonusTimePosition.equals(player.currentPosition())) {
+                System.out.println("Picked up a bonusTime!");
+                // removes the bonusTime that player stepped on and brakes the loop
+                player.setCollectedBonusTime(true);
+                gameMap.getBonusTimes().remove(bonusTime);
+                SoundEffect.TOOL_COLLECT.play();
+                break;
+            }
+        }
+        // increases RemainingDayLight by 30 if a bonusTime is collected
+        if (player.collectedBonusTime()) {
+            gameMap.setRemainingDaylight(gameMap.getRemainingDaylight() + 30);
+            player.setCollectedBonusTime(false);
+        }
+
+        for (SpeedBoost speedBoost : gameMap.getSpeedBoosts()) {
+            Position speedPosition = new Position(Math.round(speedBoost.getX()), Math.round(speedBoost.getY()));
+            if (speedPosition.equals(player.currentPosition())) {
+                System.out.println("Picked up a speedBoost!");
+                // removes the speedBoost that player stepped on and brakes the loop
+                player.setCollectedSpeedBoost(true);
+                gameMap.getSpeedBoosts().remove(speedBoost);
+                SoundEffect.TOOL_COLLECT.play();
+                break;
+            }
+        }
+
     }
 }

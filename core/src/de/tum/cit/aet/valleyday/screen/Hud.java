@@ -46,6 +46,9 @@ public class Hud {
         if (map.getPlayer().hasShovel()){
             spriteBatch.draw(Textures.SHOVEL, 0, Gdx.graphics.getHeight() - 140, 40, 40);
         }
+        if (map.getPlayer().isCollectedSpeedBoost()){
+            spriteBatch.draw(Textures.SPEED_BOOST, 50, Gdx.graphics.getHeight() - 140, 40, 40);
+        }
         font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() , 10, Gdx.graphics.getHeight() - 70);
         
         // Finish drawing

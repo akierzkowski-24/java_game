@@ -18,6 +18,8 @@ import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.Soil;
+import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
+import de.tum.cit.aet.valleyday.map.item.BonusTime;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -181,6 +183,12 @@ public class GameScreen implements Screen {
         }
         for (Crop crop : map.getCrops()) {
             draw(spriteBatch, crop);
+        }
+        for (BonusTime bonusTime : map.getBonusTimes()) {
+            draw(spriteBatch, bonusTime);
+        }
+        for (SpeedBoost speedBoost : map.getSpeedBoosts()) {
+            draw(spriteBatch, speedBoost);
         }
 
 
