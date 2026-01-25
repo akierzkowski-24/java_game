@@ -346,18 +346,11 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
         // Checks whether the following tile has animal on it
         public boolean isAnimalOnTile(int x, int y, Animal self) {
-            if (snail != null && snail != self &&
-                    Math.round(snail.getX()) == x && Math.round(snail.getY()) == y) {
-                return true;
+            for (Animal animal : animals){
+                if (animal != null && Math.round(animal.getX()) == x && Math.round(animal.getY()) == y){
+                    return true;
+                }
             }
-
-            if (birdy != null && birdy != self &&
-                    Math.round(birdy.getX()) == x && Math.round(birdy.getY()) == y)
-                return true;
-
-            if (chicken != null && chicken != self &&
-                    Math.round(chicken.getX()) == x && Math.round(chicken.getY()) == y)
-                return true;
 
             return false;
         }

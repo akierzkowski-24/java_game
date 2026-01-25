@@ -24,11 +24,15 @@ public abstract class Crop implements Drawable {
     @Override
     public abstract TextureRegion getCurrentAppearance();
 
-    // Updates the cropStage based on how much time has passed
+    /**
+     * updates the crop's growth stage over time
+     * goes from seed (0) -> sprout (1) -> mature (2) -> rotten (3)
+     * 
+     * @param frameTime time passed since last update
+     */
     public void tick(float frameTime) {
         elapsedTime += frameTime;
 
-        // 0 is seeds, 1 is sprout, 2 is mature, 3 is rotten
         if (cropStage == 0 && elapsedTime >= 20f) {
             cropStage = 1;
             elapsedTime = 0;

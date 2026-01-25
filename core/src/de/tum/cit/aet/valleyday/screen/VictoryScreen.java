@@ -48,6 +48,18 @@ public class VictoryScreen implements Screen {
         // Add a label as a title
         table.add(new Label("Congratulations! You won!", game.getSkin(), "title")).padBottom(80).row();
 
+        // scoring system
+        var map = game.getMap();
+
+        int crops = (int) map.getPlantsHarvested();
+        int timeLeft = (int) map.getRemainingDaylight();
+        int totalScore = (crops * 100) + (timeLeft * 10);
+
+        // Display the score details
+        Label scoreLabel = new Label("Final Score: " + totalScore, game.getSkin());
+        scoreLabel.setFontScale(2.0f);
+        table.add(scoreLabel).padBottom(30).row();
+
         TextButton backToMenuButton = new TextButton("Back to Menu", game.getSkin());  
         TextButton exitGameButton = new TextButton("Exit Game", game.getSkin());
 
