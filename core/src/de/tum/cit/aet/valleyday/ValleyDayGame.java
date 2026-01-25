@@ -7,6 +7,7 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import de.tum.cit.aet.valleyday.audio.MusicTrack;
+import de.tum.cit.aet.valleyday.audio.SoundEffect;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.MapBlueprint;
 import de.tum.cit.aet.valleyday.map.MapLoader;
@@ -69,6 +70,7 @@ public class ValleyDayGame extends Game {
         this.skin = new Skin(Gdx.files.internal("skin/craftacular/craftacular-ui.json")); // Load UI skin
         //this.map = new GameMap(this); // Create a new game map (you should change this to load the map from a file instead)
         MusicTrack.CHILLBGMUSIC.play(); // Play some background music
+        SoundEffect.values(); // loads the SFX
         goToMenu(); // Navigate to the menu screen
     }
 

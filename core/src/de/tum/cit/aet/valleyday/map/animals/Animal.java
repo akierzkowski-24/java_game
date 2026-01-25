@@ -6,6 +6,7 @@ import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.World;
 
+import de.tum.cit.aet.valleyday.audio.SoundEffect;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Player;
 import de.tum.cit.aet.valleyday.map.Position;
@@ -93,6 +94,7 @@ public abstract class Animal implements Drawable {
             int direction = (int) (Math.random() * 4);
             int nextX = gridX;
             int nextY = gridY;
+            
 
             switch (direction) {
                 // Right
@@ -119,6 +121,71 @@ public abstract class Animal implements Drawable {
                 return;
             }
         }
+    }
+
+    public void moveTowardsMatureCrop(GameMap map){
+        Crop nearestCrop = null;
+        float minDisntance = Float.MAX_VALUE;
+
+        for (Crop crop : map.getCrops()){
+            if (crop.getCropStage() == 2){
+                float currentDistance = Math.abs(this.gridX - crop.getX()) + Math.abs(this.gridY - crop.getY());
+                if (currentDistance < minDisntance){
+                    minDisntance = currentDistance; 
+                    nearestCrop = crop;
+                }
+            }
+        }
+        if (nearestCrop == null){
+            moveRandomDirection(map);
+            return;
+        }
+
+        int targetX = (int) nearestCrop.getX();
+        int targetY = (int) nearestCrop.getY();
+
+        float x_distance = targetX - gridX;
+        float y_distance = targetY - gridY;
+
+        int nextX = gridX;
+        int nextY = gridY;
+
+        // Logic to determine desired next tile
+        if (Math.abs(x_distance) > Math.abs(y_distance)) {
+            if (x_distance > 0)
+                nextX++;
+            else
+                nextX--;
+        } else if (Math.abs(x_distance) < Math.abs(y_distance)) {
+            if (y_distance > 0)
+                nextY++;
+            else
+                nextY--;
+        } else {
+            // Equal distance, pick random axis
+            if (Math.random() < 0.5) {
+                if (x_distance > 0)
+                    nextX++;
+                else
+                    nextX--;
+            } else {
+                if (y_distance > 0)
+                    nextY++;
+                else
+                    nextY--;
+            }
+        }
+
+        // Check if the desired tile is valid
+        if (nextX != gridX || nextY != gridY) {
+            if (!map.isTileBlocked(nextX, nextY, this)) {
+                startMove(nextX, nextY);
+            }
+            else{
+                moveTowardsPlayer(map);
+            }
+        }
+
     }
 
     /**
@@ -168,6 +235,9 @@ public abstract class Animal implements Drawable {
             if (!map.isTileBlocked(nextX, nextY, this)) {
                 startMove(nextX, nextY);
             }
+            else{
+                moveRandomDirection(map);
+            }
         }
     }
     /* if animal touches the crop,
@@ -178,6 +248,7 @@ public abstract class Animal implements Drawable {
                 if (gridX == crop.getX() && gridY == crop.getY()) {
                     System.out.println("animal destroyed a crop");
                     map.getCrops().remove(crop);
+                    SoundEffect.CROP_STOLEN.play();
                     break;
                 }
             }
@@ -256,10 +327,10 @@ public abstract class Animal implements Drawable {
         // Normal loop
         if (elapsedTime >= 1.3) {
             if (Math.abs(player.currentPosition().getX() - gridX)
-                    + Math.abs(player.currentPosition().getY() - gridY) < 9) {
+                    + Math.abs(player.currentPosition().getY() - gridY) < 7) {
                 moveTowardsPlayer(map);
             } else {
-                moveRandomDirection(map);
+                moveTowardsMatureCrop(map);
             }
             elapsedTime = 0;
         }

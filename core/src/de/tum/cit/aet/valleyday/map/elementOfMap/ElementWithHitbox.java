@@ -6,6 +6,7 @@ import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 
+import de.tum.cit.aet.valleyday.map.Position;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
 public abstract class ElementWithHitbox implements Drawable {
@@ -57,4 +58,5 @@ public abstract class ElementWithHitbox implements Drawable {
     public float getY() {
         return y;
     }
+
 }

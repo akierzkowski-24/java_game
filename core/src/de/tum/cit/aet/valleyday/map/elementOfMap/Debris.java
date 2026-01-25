@@ -35,4 +35,5 @@ public class Debris extends ElementWithHitbox{
     public ItemUnderDebris getItemUnderDebris() {
         return itemUnderDebris;
     }    
+
 }

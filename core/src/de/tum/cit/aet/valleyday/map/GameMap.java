@@ -331,11 +331,12 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             if (debrisTiles[x][y] != null) {
                 return true;
             }
+            /*
             for (Crop crop : crops){
                 if (Math.round(crop.getX()) == x && Math.round(crop.getY()) == y){
                     return true;
                 }
-            }
+            }*/
             if (isAnimalOnTile(x, y, self)) {
                 return true;
             }

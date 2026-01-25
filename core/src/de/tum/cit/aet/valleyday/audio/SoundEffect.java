@@ -10,7 +10,7 @@ public enum SoundEffect {
 
     // different SFXs
     HARVEST("harvestedCrop.mp3", 0.2f),
-    DEBRIS_REMOVE("removeDebris.wav", 1.0f),
+    DEBRIS_REMOVE("removeDebris.wav", 0.2f),
     CROP_STOLEN("stolenCrop.mp3", 0.2f),
     TOOL_COLLECT("collectWoodenItem.mp3", 0.2f),
     WON_GAME("wonGame.mp3", 0.2f),
