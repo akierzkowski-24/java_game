@@ -28,6 +28,8 @@ public enum SpriteSheet {
 
     SNAIL("snail.png",41,33),
 
+    HARVEST("harvest.png", 16, 16),
+
     // Ththe farm things spritesheet planning to use for fence
     FARM_THINGS("farmthings.png", 16, 16),
 

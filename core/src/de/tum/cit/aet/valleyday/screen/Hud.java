@@ -8,14 +8,16 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
-
 /**
  * A Heads-Up Display (HUD) that displays information on the screen.
  * It uses a separate camera so that it is always fixed on the screen.
  */
 public class Hud {
-    
-    /** The SpriteBatch used to draw the HUD. This is the same as the one used in the GameScreen. */
+
+    /**
+     * The SpriteBatch used to draw the HUD. This is the same as the one used in the
+     * GameScreen.
+     */
     private final SpriteBatch spriteBatch;
     /** The font used to draw text on the screen. */
     private final BitmapFont font;
@@ -23,17 +25,18 @@ public class Hud {
     private final OrthographicCamera camera;
     // The GameMap
     private final GameMap map;
-    
+
     public Hud(SpriteBatch spriteBatch, BitmapFont font, GameMap map) {
         this.spriteBatch = spriteBatch;
         this.font = font;
         this.camera = new OrthographicCamera();
         this.map = map;
     }
-    
+
     /**
      * Renders the HUD on the screen.
-     * This uses a different OrthographicCamera so that the HUD is always fixed on the screen.
+     * This uses a different OrthographicCamera so that the HUD is always fixed on
+     * the screen.
      */
     public void render() {
         // Render from the camera's perspective
@@ -41,28 +44,48 @@ public class Hud {
         // Start drawing
         spriteBatch.begin();
         // Draw the HUD elements
-        font.draw(spriteBatch, "Time Left: " + Math.round(map.getRemainingDaylight()) , 10, Gdx.graphics.getHeight() - 40);
+        font.draw(spriteBatch, "Time Left: " + Math.round(map.getRemainingDaylight()), 10,
+                Gdx.graphics.getHeight() - 40);
         font.draw(spriteBatch, "Press Esc to Pause!", 10, Gdx.graphics.getHeight() - 10);
-        if (map.getPlayer().hasShovel()){
-            spriteBatch.draw(Textures.SHOVEL, 0, Gdx.graphics.getHeight() - 140, 40, 40);
+        int currentX = 0;
+
+        if (map.getPlayer().hasShovel()) {
+            spriteBatch.draw(Textures.SHOVEL, currentX, Gdx.graphics.getHeight() - 140, 40, 40);
+            currentX += 50;
         }
-        if (map.getPlayer().isCollectedSpeedBoost()){
-            spriteBatch.draw(Textures.SPEED_BOOST, 50, Gdx.graphics.getHeight() - 140, 40, 40);
+        if (map.getPlayer().hasScarecrow()) {
+            spriteBatch.draw(Textures.SCARECROW, currentX, Gdx.graphics.getHeight() - 140, 40, 40);
+            currentX += 50;
         }
-        font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() , 10, Gdx.graphics.getHeight() - 70);
-        
+        if (map.getPlayer().isCollectedSpeedBoost()) {
+            spriteBatch.draw(Textures.SPEED_BOOST, currentX, Gdx.graphics.getHeight() - 140, 40, 40);
+            currentX += 50;
+        }
+        if (map.getSeedsCount() > 0) {
+            spriteBatch.draw(Textures.CARROT_STAGES[0], currentX, Gdx.graphics.getHeight() - 140, 40, 40);
+            // smaller font to put in the corner
+            font.getData().setScale(0.7f);
+            font.draw(spriteBatch, "x" + String.valueOf(map.getSeedsCount()), currentX + 20,
+                    Gdx.graphics.getHeight() - 140 + 15);
+            font.getData().setScale(1.0f);
+            currentX += 50;
+        }
+        font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota(),
+                10, Gdx.graphics.getHeight() - 70);
+
         // Finish drawing
         spriteBatch.end();
     }
-    
+
     /**
      * Resizes the HUD when the screen size changes.
      * This is called when the window is resized.
-     * @param width The new width of the screen.
+     * 
+     * @param width  The new width of the screen.
      * @param height The new height of the screen.
      */
     public void resize(int width, int height) {
         camera.setToOrtho(false, width, height);
     }
-    
+
 }

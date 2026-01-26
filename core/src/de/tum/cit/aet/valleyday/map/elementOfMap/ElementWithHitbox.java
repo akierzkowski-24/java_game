@@ -59,4 +59,8 @@ public abstract class ElementWithHitbox implements Drawable {
         return y;
     }
 
+    public Position getPosition(){
+        return new Position(x, y);
+    }
+
 }

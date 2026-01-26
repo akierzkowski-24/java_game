@@ -16,6 +16,7 @@ import de.tum.cit.aet.valleyday.map.animals.Snail;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
+import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.Soil;
 import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
@@ -189,6 +190,11 @@ public class GameScreen implements Screen {
         }
         for (SpeedBoost speedBoost : map.getSpeedBoosts()) {
             draw(spriteBatch, speedBoost);
+        }
+        for (Scarecrow scarecrow : map.getScarecrows()){
+            if (scarecrow.isVisible()){
+                draw(spriteBatch, scarecrow);
+            }
         }
 
 

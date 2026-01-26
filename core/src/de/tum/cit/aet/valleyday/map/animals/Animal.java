@@ -12,6 +12,7 @@ import de.tum.cit.aet.valleyday.map.Player;
 import de.tum.cit.aet.valleyday.map.Position;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.item.Crop;
+import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
 public abstract class Animal implements Drawable {
     // coordinates for the physical location of the animal
@@ -25,7 +26,7 @@ public abstract class Animal implements Drawable {
     // movement variables
     private boolean isMoving = false;
     private float moveTimer = 0f;
-    private float moveDuration = 0.5f; 
+    private float moveDuration = 0.5f;
     private float startX, startY;
     private float targetX, targetY;
 
@@ -51,7 +52,7 @@ public abstract class Animal implements Drawable {
     // Hitbox creator for the animal
     private Body createHitbox(World world, float startX, float startY) {
         BodyDef bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.DynamicBody; 
+        bodyDef.type = BodyDef.BodyType.DynamicBody;
 
         Body body = world.createBody(bodyDef);
 
@@ -64,7 +65,7 @@ public abstract class Animal implements Drawable {
         return body;
     }
 
-   // the smoothed movement function
+    // the smoothed movement function
     protected void startMove(int nextX, int nextY) {
         this.startX = this.visualX;
         this.startY = this.visualY;
@@ -94,49 +95,52 @@ public abstract class Animal implements Drawable {
             int direction = (int) (Math.random() * 4);
             int nextX = gridX;
             int nextY = gridY;
-            
 
             switch (direction) {
                 // Right
                 case 0:
                     nextX++;
-                    break; 
+                    break;
                 // Left
                 case 1:
                     nextX--;
-                    break; 
+                    break;
                 // Up
                 case 2:
                     nextY++;
-                    break; 
+                    break;
                 // Down
                 case 3:
                     nextY--;
-                    break; 
+                    break;
             }
 
-            // Helper function from math
-            if (!map.isTileBlocked(nextX, nextY, this)) {
+            if (!map.isTileBlocked(nextX, nextY, this) && !isScaredOfTile(nextX, nextY, map)) {
                 startMove(nextX, nextY);
                 return;
             }
         }
     }
 
-    public void moveTowardsMatureCrop(GameMap map){
+    public void moveTowardsMatureCrop(GameMap map) {
         Crop nearestCrop = null;
         float minDisntance = Float.MAX_VALUE;
 
-        for (Crop crop : map.getCrops()){
-            if (crop.getCropStage() == 2){
+        for (Crop crop : map.getCrops()) {
+            if (crop.getCropStage() == 2) {
+                if (isScaredOfTile(crop.getX(), crop.getY(), map)){
+                    // skips the current animal
+                    continue;
+                }
+                    
                 float currentDistance = Math.abs(this.gridX - crop.getX()) + Math.abs(this.gridY - crop.getY());
-                if (currentDistance < minDisntance){
-                    minDisntance = currentDistance; 
+                if (currentDistance < minDisntance) {
+                    minDisntance = currentDistance;
                     nearestCrop = crop;
                 }
             }
         }
-        if (nearestCrop == null){
+        if (nearestCrop == null) {
             moveRandomDirection(map);
             return;
         }
@@ -178,10 +182,10 @@ public abstract class Animal implements Drawable {
 
         // Check if the desired tile is valid
         if (nextX != gridX || nextY != gridY) {
-            if (!map.isTileBlocked(nextX, nextY, this)) {
+            if (!map.isTileBlocked(nextX, nextY, this) && !isScaredOfTile(nextX, nextY, map)) {
                 startMove(nextX, nextY);
-            }
-            else{
+                return;
+            }else {
                 moveTowardsPlayer(map);
             }
         }
@@ -232,27 +236,29 @@ public abstract class Animal implements Drawable {
 
         // Check if the desired tile is valid
         if (nextX != gridX || nextY != gridY) {
-            if (!map.isTileBlocked(nextX, nextY, this)) {
+            if (!map.isTileBlocked(nextX, nextY, this) && !isScaredOfTile(nextX, nextY, map)) {
                 startMove(nextX, nextY);
-            }
-            else{
+                return;
+            } else {
                 moveRandomDirection(map);
             }
         }
     }
-    /* if animal touches the crop,
-        the crop gets destroyed
+
+    /*
+     * if animal touches the crop,
+     * the crop gets destroyed
      */
-    public void animalDestroyCrop(GameMap map){
-            for (Crop crop : map.getCrops()) {
-                if (gridX == crop.getX() && gridY == crop.getY()) {
-                    System.out.println("animal destroyed a crop");
-                    map.getCrops().remove(crop);
-                    SoundEffect.CROP_STOLEN.play();
-                    break;
-                }
+    public void animalDestroyCrop(GameMap map) {
+        for (Crop crop : map.getCrops()) {
+            if (gridX == crop.getX() && gridY == crop.getY()) {
+                System.out.println("animal destroyed a crop");
+                map.getCrops().remove(crop);
+                SoundEffect.CROP_STOLEN.play();
+                break;
             }
         }
+    }
 
     // Makes the Animal move in random direction every 1.3 seconds
     public void tick(float frameTime, GameMap map) {
@@ -260,13 +266,13 @@ public abstract class Animal implements Drawable {
 
         if (isMoving) {
             moveTimer += frameTime;
-            /* Linear interpolation (lerp) principle, where alpha is like a progress
-            bar that shouldnt exceed 1 even if something happens 
-            (it would brake the visualX and Y)
+            /*
+             * Linear interpolation (lerp) principle, where alpha is like a progress
+             * bar that shouldnt exceed 1 even if something happens
+             * (it would brake the visualX and Y)
              */
             float alpha = Math.min(1.0f, moveTimer / moveDuration);
 
-            
             this.visualX = startX + (targetX - startX) * alpha;
             this.visualY = startY + (targetY - startY) * alpha;
 
@@ -282,7 +288,7 @@ public abstract class Animal implements Drawable {
 
                 // we could despawn the animal if its far enough here
             }
-            return; 
+            return;
         }
 
         this.elapsedTime += frameTime;
@@ -300,19 +306,19 @@ public abstract class Animal implements Drawable {
                     // Right
                     case 1:
                         nextX++;
-                        break; 
+                        break;
                     // Left
                     case 2:
                         nextX--;
                         break;
-                    // Up 
+                    // Up
                     case 3:
                         nextY++;
                         break;
-                    // Down 
+                    // Down
                     case 4:
                         nextY--;
-                        break; 
+                        break;
                 }
                 startMove(nextX, nextY);
 
@@ -368,6 +374,30 @@ public abstract class Animal implements Drawable {
                 }
             }
         }
+    }
+
+    /**
+     * checks if a tile is protected by a scarecrow
+     * animals avoid these tiles if they are within range
+     * 
+     * @param targetX x coordinate to check
+     * @param targetY y coordinate to check
+     * @param map     the game map with all objects
+     * @return true if protected by scarecrow
+     */
+    public boolean isScaredOfTile(float targetX, float targetY, GameMap map) {
+        int safeDistance = 3;
+        for (Scarecrow scarecrow : map.getScarecrows()) {
+            if (scarecrow.isVisible()){
+                float distance = Math.abs(targetX - scarecrow.getX()) + Math.abs(targetY - scarecrow.getY());
+                if (distance <= safeDistance) {
+                    return true;
+                }
+            }
+            
+        }
+
+        return false;
     }
 
     @Override

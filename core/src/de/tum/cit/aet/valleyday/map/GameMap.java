@@ -29,6 +29,7 @@ import de.tum.cit.aet.valleyday.map.item.PathTile;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.Soil;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
+import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
     /**
      * Represents the game map.
@@ -100,7 +101,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         // if the player has planted the carrot seed
         private boolean carrotSeed = false;
         // Number of seeds in hand
-        private int seedsCount = 2;
+        private int seedsCount = 0;
         private boolean music = false;
 
 
@@ -112,6 +113,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         private final List<Exit> exits = new ArrayList<>();
         private final List<BonusTime> bonusTimes = new ArrayList<>();
         private final List<SpeedBoost> speedBoosts = new ArrayList<>();
+        private final List<Scarecrow> scarecrows = new ArrayList<>();
 
         // how much time is remaining to finish the game
         private float RemainingDaylight = 300f;
@@ -160,6 +162,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             }
             this.player = new Player(this.world, start.getX(), start.getY());
             this.chest = new Chest(world, start.getX() + 1, start.getY());
+            this.scarecrows.add(new Scarecrow(chest.getX(), chest.getY(), false));
             this.snail = null;
             this.birdy = null;
             this.chicken = null;
@@ -427,7 +430,9 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
             if (isFenceOnTile(x, y)) {
                 return true;
             }
-
+            if (chest.getX() == x && chest.getY() == y){
+                return true;
+            }
             // other check for other classes
             if (debrisTiles[x][y] != null) {
                 return true;
@@ -577,6 +582,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         return false;
     }
 
+
         /** Returns the player on the map. */
         public Player getPlayer() {
             return player;
@@ -584,7 +590,7 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
 
         /** Returns the chest on the map. */
         public Chest getChest() {
-            return chest;
+            return this.chest;
         }
 
         /** Returns the flowers on the map. */
@@ -695,10 +701,10 @@ import de.tum.cit.aet.valleyday.map.item.WateringCan;
         public List<SpeedBoost> getSpeedBoosts() {
             return speedBoosts;
         }
+
+        public List<Scarecrow> getScarecrows() {
+            return scarecrows;
+        }
         
-
-        
-
-
         
     }

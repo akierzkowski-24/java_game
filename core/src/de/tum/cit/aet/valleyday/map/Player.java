@@ -20,6 +20,7 @@ import de.tum.cit.aet.valleyday.texture.Drawable;
  */
 public class Player implements Drawable {
 
+
     /**
      * Total time elapsed since the game started. We use this for calculating the
      * player movement and animating it.
@@ -49,6 +50,7 @@ public class Player implements Drawable {
     private boolean collectedBonusTime = false;
     private boolean collectedSpeedBoost = false;
     private boolean encounteredAnimal = false;
+    private boolean hasScarecrow = false;
     private float encounteredAnimalTimer = 0f;
     private Body body;
 
@@ -449,9 +451,16 @@ public class Player implements Drawable {
     public void setCollectedSpeedBoost(boolean collectedSpeedBoost) {
         this.collectedSpeedBoost = collectedSpeedBoost;
     }
+
+    public boolean hasScarecrow() {
+        return hasScarecrow;
+    }
+
+    public void setHasScarecrow(boolean hasScarecrow) {
+        this.hasScarecrow = hasScarecrow;
+    }
     
-    
-    
+       
 
     
 }

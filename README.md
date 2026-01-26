@@ -7,3 +7,6 @@ For now what are the bonus things
 2. More animals
 3. Additional sounds?
 4. basic scoring system
+5. rock debris typpe
+6. item under debris 1
+7. item under debris 2

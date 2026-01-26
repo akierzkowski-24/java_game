@@ -12,12 +12,14 @@ public class Textures {
     public static final TextureRegion FLOWERS = SpriteSheet.BASIC_TILES.at(2, 5);
 
     public static final TextureRegion CHEST = SpriteSheet.BASIC_TILES.at(5, 5);
+    public static final TextureRegion CHEST_OPENED = SpriteSheet.BASIC_TILES.at(5, 4);
     public static final TextureRegion SNAIL_1 = SpriteSheet.SNAIL.at(1, 1);
     public static final TextureRegion DEBRIS = SpriteSheet.BASIC_TILES.at(3, 3);
     public static final TextureRegion EXIT = SpriteSheet.FENCE_GATE.at(1, 1);
     public static final TextureRegion FENCE = SpriteSheet.FARM_THINGS.at(7, 2);
 
     public static final TextureRegion BIRDY = SpriteSheet.CREATURES.at(14, 3);
+    public static final TextureRegion SCARECROW = SpriteSheet.HARVEST.at(1, 2);
     
     public static final TextureRegion WATERING_CAN = SpriteSheet.TILEMAP.at(11, 12);
     public static final TextureRegion FERTILIZER = SpriteSheet.FERTILIZER.at(1, 1);
