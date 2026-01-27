@@ -5,7 +5,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
- * A chest is a static object with a hitbox, so the player cannot walk through it.
+ * Represents a walkable path tile on the map.
+ * Path tiles are purely visual and help structure the map layout.
  */
 public class PathTile extends GeneralObject {
     

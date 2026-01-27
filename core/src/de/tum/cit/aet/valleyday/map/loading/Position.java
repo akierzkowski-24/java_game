@@ -1,4 +1,4 @@
-package de.tum.cit.aet.valleyday.map;
+package de.tum.cit.aet.valleyday.map.loading;
 
 /**
  * Represents the fixed position of an object on the game map.

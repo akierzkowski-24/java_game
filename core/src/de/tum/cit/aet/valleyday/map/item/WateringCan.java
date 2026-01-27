@@ -6,6 +6,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
  * A Watering Can is a static object, that the player can pick up
+ * It brings rotten crops back to maturity
  */
 public class WateringCan extends GeneralObject{
 

@@ -12,6 +12,7 @@ import de.tum.cit.aet.valleyday.map.item.Soil;
 import de.tum.cit.aet.valleyday.map.item.BonusTime;
 import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
+import de.tum.cit.aet.valleyday.map.loading.Position;
 import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
 /**

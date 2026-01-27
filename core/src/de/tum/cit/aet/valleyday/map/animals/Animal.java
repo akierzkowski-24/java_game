@@ -9,10 +9,10 @@ import com.badlogic.gdx.physics.box2d.World;
 import de.tum.cit.aet.valleyday.audio.SoundEffect;
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Player;
-import de.tum.cit.aet.valleyday.map.Position;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Scarecrow;
+import de.tum.cit.aet.valleyday.map.loading.Position;
 
 /**
  * Base class for all wildlife visitors.

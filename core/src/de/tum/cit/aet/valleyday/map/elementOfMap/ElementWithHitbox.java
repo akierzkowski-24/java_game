@@ -6,7 +6,7 @@ import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 
-import de.tum.cit.aet.valleyday.map.Position;
+import de.tum.cit.aet.valleyday.map.loading.Position;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
 /**

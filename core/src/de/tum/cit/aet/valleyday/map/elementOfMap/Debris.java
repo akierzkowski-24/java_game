@@ -3,7 +3,7 @@ package de.tum.cit.aet.valleyday.map.elementOfMap;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.physics.box2d.World;
 
-import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
+import de.tum.cit.aet.valleyday.map.loading.ItemUnderDebris;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 
