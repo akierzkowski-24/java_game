@@ -57,10 +57,10 @@ ValleyDayGame (extends Game)
         -> Debris
         -> Fence
         -> Rock
-        -> Exit
-        -> Entrance
        -> GeneralObject
         -> BonusTime
+        -> Exit
+        -> Entrance
         -> Fertilizer
         -> PathTile
         -> Scarecrow
