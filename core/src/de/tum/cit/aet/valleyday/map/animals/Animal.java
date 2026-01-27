@@ -14,6 +14,11 @@ import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
+/**
+ * Base class for all wildlife visitors.
+ * Handles: movement (random + chasing), smooth sliding, shooing, crop stealing,
+ * and basic Box2D hitbox logic.
+ */
 public abstract class Animal implements Drawable {
     // coordinates for the physical location of the animal
     private int gridX;
@@ -38,6 +43,14 @@ public abstract class Animal implements Drawable {
     private int goDirection = 0;
     private final Body hitbox;
 
+    /**
+     * Creates an animal at the given tile coordinates and links it to the player (for chasing/shooing).
+     *
+     * @param world  the Box2D world where the hitbox should exist
+     * @param x      starting tile x
+     * @param y      starting tile y
+     * @param player the player to react to (chase + shoo checks)
+     */
     public Animal(World world, int x, int y, Player player) {
         this.gridX = x;
         this.gridY = y;
@@ -49,6 +62,14 @@ public abstract class Animal implements Drawable {
         this.hitbox = createHitbox(world, x, y);
     }
 
+    /**
+     * Builds the Box2D hitbox used for collision / encounter detection.
+     *
+     * @param world  the physics world
+     * @param startX initial x position
+     * @param startY initial y position
+     * @return the created body
+     */
     // Hitbox creator for the animal
     private Body createHitbox(World world, float startX, float startY) {
         BodyDef bodyDef = new BodyDef();
@@ -65,6 +86,13 @@ public abstract class Animal implements Drawable {
         return body;
     }
 
+    /**
+     * Starts a smooth move from current visual position to the next tile.
+     * Also updates the logical grid position immediately (so pathfinding stays consistent).
+     *
+     * @param nextX tile x to move to
+     * @param nextY tile y to move to
+     */
     // the smoothed movement function
     protected void startMove(int nextX, int nextY) {
         this.startX = this.visualX;
@@ -122,6 +150,12 @@ public abstract class Animal implements Drawable {
         }
     }
 
+    /**
+     * Tries to path towards the closest mature crop.
+     * If none exist, it just walks randomly.
+     *
+     * @param map the game map to read crops + collisions from
+     */
     public void moveTowardsMatureCrop(GameMap map) {
         Crop nearestCrop = null;
         float minDisntance = Float.MAX_VALUE;
@@ -132,7 +166,7 @@ public abstract class Animal implements Drawable {
                     // skips the current animal
                     continue;
                 }
-                    
+
                 float currentDistance = Math.abs(this.gridX - crop.getX()) + Math.abs(this.gridY - crop.getY());
                 if (currentDistance < minDisntance) {
                     minDisntance = currentDistance;
@@ -185,7 +219,7 @@ public abstract class Animal implements Drawable {
             if (!map.isTileBlocked(nextX, nextY, this) && !isScaredOfTile(nextX, nextY, map)) {
                 startMove(nextX, nextY);
                 return;
-            }else {
+            } else {
                 moveTowardsPlayer(map);
             }
         }
@@ -245,6 +279,12 @@ public abstract class Animal implements Drawable {
         }
     }
 
+    /**
+     * If the animal steps onto a crop tile, it deletes that crop from the map.
+     * (Also plays the stolen sound.)
+     *
+     * @param map the current game map
+     */
     /*
      * if animal touches the crop,
      * the crop gets destroyed
@@ -260,7 +300,13 @@ public abstract class Animal implements Drawable {
         }
     }
 
-    // Makes the Animal move in random direction every 1.3 seconds
+    /**
+     * Main update loop for animals.
+     * Handles smooth movement interpolation, frightened running, and normal decisions.
+     *
+     * @param frameTime time passed since last frame (seconds)
+     * @param map       the current game map
+     */
     public void tick(float frameTime, GameMap map) {
         this.animationTime += frameTime;
 
@@ -342,6 +388,10 @@ public abstract class Animal implements Drawable {
         }
     }
 
+    /**
+     * Checks if the player is currently shooing and whether this animal is on the targeted tile.
+     * If hit: disables hitbox + marks animal as dead + sets escape direction based on player facing.
+     */
     // Implements the shooing functionality for the player and the snail
     public void animalShooCheck() {
         if (this.isAlive) {
@@ -394,12 +444,17 @@ public abstract class Animal implements Drawable {
                     return true;
                 }
             }
-            
+
         }
 
         return false;
     }
 
+    /**
+     * Returns the correct sprite/animation frame for the concrete animal type.
+     *
+     * @return texture region for rendering this animal
+     */
     @Override
     public abstract TextureRegion getCurrentAppearance();
 
@@ -416,6 +471,7 @@ public abstract class Animal implements Drawable {
     public boolean isAlive() {
         return isAlive;
     }
+
 
     public void setAlive(boolean isAlive) {
         this.isAlive = isAlive;
@@ -437,6 +493,11 @@ public abstract class Animal implements Drawable {
         this.goDirection = 4;
     }
 
+    /**
+     * Returns the logical tile position of the animal (grid-based).
+     *
+     * @return current tile position
+     */
     public Position getCurrentPosition() {
         return new Position(gridX, gridY);
     }

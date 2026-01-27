@@ -6,9 +6,10 @@ import de.tum.cit.aet.valleyday.texture.Drawable;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
- * An exit is a static object with a hitbox, so the player cannot walk
- * through
- * it.
+ * Represents the exit tile of the map.
+ * 
+ * Once revealed from debris, the player can step onto this tile
+ * to finish the game after meeting the harvest quota.
  */
 public class Exit implements Drawable {
 
@@ -27,8 +28,6 @@ public class Exit implements Drawable {
     public Exit(float x, float y) {
         this.x = x;
         this.y = y;
-        // Since the hitbox never moves, and we never need to change it, we don't need
-        // to store a reference to it.
     }
 
     @Override

@@ -11,11 +11,24 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 public class Chest extends ElementWithHitbox {
 
     private boolean opened = false;
-    
+
+    /**
+     * Creates a chest at a fixed tile position.
+     * The chest blocks movement and can later be opened.
+     *
+     * @param world Box2D world for collision handling
+     * @param x     x tile position
+     * @param y     y tile position
+     */
     public Chest(World world, int x, int y) {
         super(world, x, y);
     }
     
+    /**
+     * Returns the correct chest texture depending on its state.
+     *
+     * @return closed or opened chest texture
+     */
     @Override
     public TextureRegion getCurrentAppearance() {
         if (!opened){

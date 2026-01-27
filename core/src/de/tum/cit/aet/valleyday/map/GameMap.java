@@ -100,8 +100,6 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
         private int harvestQuota = 1;
         // if the player has planted the carrot seed
         private boolean carrotSeed = false;
-        // Number of seeds in hand
-        private int seedsCount = 0;
         private boolean music = false;
 
 
@@ -375,8 +373,10 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
                         break;
                     case BONUS_TIME:
                         this.bonusTimes.add(new BonusTime(x, y));
+                        break;
                     case SPEED_BOOST:
                         this.speedBoosts.add(new SpeedBoost(x, y));
+                        break;
                     default:
                         break;
                 }
@@ -406,11 +406,13 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
                             break;
                         case WATERING_CAN:
                             this.wateringCans.add(new WateringCan(x, y));
+                            break;
                         case BONUS_TIME:
                             this.bonusTimes.add(new BonusTime(x, y));
                             break; 
                         case SPEED_BOOST:
                             this.speedBoosts.add(new SpeedBoost(x, y));
+                            break;
                         default:
                             break;
                     }
@@ -535,6 +537,19 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
                 }
             }
         }
+    }
+    /**
+     * checks whether the Quota has been reached or not
+     */
+    public boolean isQuotaReached() {
+    return plantsHarvested >= harvestQuota;
+    }
+    /**
+     * checks whether the Exit was found or not
+     */
+
+    public boolean isExitFound() {
+    return exits != null && !exits.isEmpty();
     }
 
     /**
@@ -673,14 +688,6 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
         public void setCarrotSeed(boolean carrotSeed) {
             this.carrotSeed = carrotSeed;
-        }
-
-        public int getSeedsCount() {
-            return seedsCount;
-        }
-
-        public void setSeedsCount(int seedsCount) {
-            this.seedsCount = seedsCount;
         }
 
         public Debris getOneDebrisTile(int x, int y) {

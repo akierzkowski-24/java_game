@@ -1,6 +1,7 @@
 package de.tum.cit.aet.valleyday.screen;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -44,9 +45,26 @@ public class Hud {
         // Start drawing
         spriteBatch.begin();
         // Draw the HUD elements
+        if (map.isQuotaReached() && map.isExitFound()) {
+                font.setColor(Color.GREEN);
+                font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() + " (Go to exit!)",
+                10, Gdx.graphics.getHeight() - 70);
+        }
+        else if (map.isQuotaReached()) {
+                font.setColor(Color.GREEN);
+                font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() + " (Find the exit!)",
+                10, Gdx.graphics.getHeight() - 70);
+        }
+        else {
+                font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota(),
+                10, Gdx.graphics.getHeight() - 70);
+        }
+        font.setColor(Color.WHITE);
         font.draw(spriteBatch, "Time Left: " + Math.round(map.getRemainingDaylight()), 10,
                 Gdx.graphics.getHeight() - 40);
         font.draw(spriteBatch, "Press Esc to Pause!", 10, Gdx.graphics.getHeight() - 10);
+
+        
         int currentX = 0;
 
         if (map.getPlayer().hasShovel()) {
@@ -61,17 +79,15 @@ public class Hud {
             spriteBatch.draw(Textures.SPEED_BOOST, currentX, Gdx.graphics.getHeight() - 140, 40, 40);
             currentX += 50;
         }
-        if (map.getSeedsCount() > 0) {
+        
             spriteBatch.draw(Textures.CARROT_STAGES[0], currentX, Gdx.graphics.getHeight() - 140, 40, 40);
             // smaller font to put in the corner
             font.getData().setScale(0.7f);
-            font.draw(spriteBatch, "x" + String.valueOf(map.getSeedsCount()), currentX + 20,
+            font.draw(spriteBatch, "x" + "inf", currentX + 20,
                     Gdx.graphics.getHeight() - 140 + 15);
             font.getData().setScale(1.0f);
             currentX += 50;
-        }
-        font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota(),
-                10, Gdx.graphics.getHeight() - 70);
+        
 
         // Finish drawing
         spriteBatch.end();

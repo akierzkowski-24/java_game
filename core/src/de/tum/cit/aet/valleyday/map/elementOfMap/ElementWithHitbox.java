@@ -9,6 +9,12 @@ import com.badlogic.gdx.physics.box2d.World;
 import de.tum.cit.aet.valleyday.map.Position;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
+/**
+ * Base class for map elements that occupy a tile and have a Box2D hitbox.
+ * 
+ * Used for static objects like chests, debris, rocks, fences, etc.
+ * These elements block movement and are rendered at a fixed tile position.
+ */
 public abstract class ElementWithHitbox implements Drawable {
 
     private final int x;
@@ -16,12 +22,22 @@ public abstract class ElementWithHitbox implements Drawable {
     // stores the body as a variable so we can access (delete) it later for Debris subclass
     protected Body body;
 
+    /**
+     * Creates a static map element with a hitbox at the given tile position.
+     *
+     * @param world Box2D world used for physics and collisions
+     * @param x     x tile coordinate
+     * @param y     y tile coordinate
+     */
     public ElementWithHitbox(World world, int x, int y) {
         this.x = x;
         this.y = y;
         createHitbox(world);
     }
-
+    /**
+     * Creates a static Box2D hitbox aligned to the tile grid.
+     * The hitbox is a 1x1 square centered on the tile.
+     */
     private void createHitbox(World world) {
         // BodyDef is like a blueprint for the movement properties of the body.
         BodyDef bodyDef = new BodyDef();
@@ -46,6 +62,12 @@ public abstract class ElementWithHitbox implements Drawable {
         body.setUserData(this);
     }
 
+    /**
+     * Returns the texture that should be rendered for this element.
+     * Implemented by concrete subclasses.
+     *
+     * @return texture region for rendering
+     */
     @Override
     public abstract TextureRegion getCurrentAppearance();
 
@@ -59,6 +81,11 @@ public abstract class ElementWithHitbox implements Drawable {
         return y;
     }
 
+    /**
+     * Returns the logical tile position of this element.
+     *
+     * @return tile position as a Position object
+     */
     public Position getPosition(){
         return new Position(x, y);
     }

@@ -6,6 +6,7 @@ import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
  * A BonusTime is a static object, that the player can pick up
+ * it adds 30 seconds to daylightTimer
  */
 public class BonusTime extends GeneralObject {
 

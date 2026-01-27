@@ -52,7 +52,6 @@ public class Interactions {
                     map.setPlantsHarvested(map.getPlantsHarvested() + 1);
                     SoundEffect.HARVEST.play();
                     map.getCrops().remove(crop);
-                    map.setSeedsCount(map.getSeedsCount() + 1);
                     return true;
                 }
             }
@@ -68,7 +67,7 @@ public class Interactions {
      */
 
     public static void handlePlantSeed(GameMap map, Player player) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.A) && map.getSeedsCount() > 0) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.A) ) {
             for (Soil soil : map.getSoil()) {
                 int intSoilX = Math.round(soil.getX());
                 int intSoilY = Math.round(soil.getY());
@@ -89,7 +88,6 @@ public class Interactions {
                     System.out.println("planted a crop");
                     Carrot Carrot = new Carrot(intSoilX, intSoilY);
                     map.getCrops().add(Carrot);
-                    map.setSeedsCount(map.getSeedsCount() - 1);
                     break;
                 }
             }
@@ -194,7 +192,6 @@ public class Interactions {
         for (Scarecrow scarecrow : map.getScarecrows()) {
             if (player.facingTile().equals(map.getChest().getPosition()) && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 map.getChest().setOpened(true);
-                map.setSeedsCount(3);
                 System.out.println("Picked up a scarecrow!");
                 player.setHasScarecrow(true);
                 map.getScarecrows().remove(scarecrow);
