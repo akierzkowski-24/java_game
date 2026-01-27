@@ -70,11 +70,6 @@ public class GameOverScreen implements Screen {
             }
         });
     }
-
-
-
-    
-
     
     /**
      * The render method is called every frame to render the game over screen.
@@ -83,7 +78,7 @@ public class GameOverScreen implements Screen {
      */
     @Override
     public void render(float deltaTime) {
-        float frameTime = Math.min(deltaTime, 0.250f); // Cap frame time to 250ms to prevent spiral of death        ScreenUtils.clear(Color.BLACK);
+        float frameTime = Math.min(deltaTime, 0.250f); // Cap frame time to 250ms to prevent spiral of death
         ScreenUtils.clear(Color.BLACK);
         stage.act(frameTime); // Update the stage
         stage.draw(); // Draw the stage

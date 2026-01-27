@@ -17,37 +17,50 @@ public enum SpriteSheet {
     
     /** The character spritesheet, which has a grid size of 16x32. */
     CHARACTER("character.png", 16, 32),
+
+    /** A wider version of the character spritesheet with a grid size of 32x32. */
     WIDE_CHARACTER("character.png", 32, 32),
+
     /** The basic tiles spritesheet, which has a grid size of 16x16. */
     BASIC_TILES("basictiles.png", 16, 16),
-    //basics spritesheet which is 19x19 not 16x16 
+
+    /** The basics spritesheet with a grid size of 19x19. */
     BASICS("basics.png", 19, 19),
 
-    // The creatures spirtesheet is 17x17 not 16x16
+    /** The creatures spritesheet with a grid size of 17x17. */
     CREATURES("creatures.png", 17, 17),
 
-    SNAIL("snail.png",41,33),
+    /** The snail spritesheet with a grid size of 41x33. */
+    SNAIL("snail.png", 41, 33),
 
+    /** The harvest animation spritesheet with a grid size of 16x16. */
     HARVEST("harvest.png", 16, 16),
 
-    // Ththe farm things spritesheet planning to use for fence
+    /** The farm-related spritesheet used for fences and decorations, grid size 16x16. */
     FARM_THINGS("farmthings.png", 16, 16),
 
-    // The fences spritesheet
+    /** The fence and gate spritesheet with a grid size of 48x24. */
     FENCE_GATE("Fance_Gate.png", 48, 24),
 
+    /** The fertilizer item spritesheet with a grid size of 16x16. */
     FERTILIZER("bronze_fertilizer_16x16.png", 16, 16),
 
+    /** The packed tilemap spritesheet with a grid size of 16x16. */
     TILEMAP("tilemap_packed.png", 16, 16),
 
+    /** The soil tile spritesheet with a grid size of 16x16. */
     SOIL("SOIL.png", 16, 16),
 
-    CarrotSeed("carrotSeed.png", 16, 16),
+    /** The carrot seed spritesheet with a grid size of 16x16. */
+    CARROT_SEED("carrotSeed.png", 16, 16),
 
+    /** The debris tiles spritesheet with a grid size of 16x16. */
     DEBRIS_TILES("debrisTiles.png", 16, 16),
-    
+
+    /** The bonus time item spritesheet with a grid size of 16x16. */
     BONUS_TIME("bonusTime.png", 16, 16),
 
+    /** The speed boost item spritesheet with a grid size of 16x16. */
     SPEED_BOOSTER("speedBooster.png", 16, 16);
 
 

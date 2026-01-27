@@ -5,7 +5,11 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
 
-
+/**
+ * Base class for all crops in the game.
+ * Handles growth stages, timing logic, and harvest readiness.
+ * Concrete crops only need to define their visual appearance.
+ */
 public abstract class Crop implements Drawable {
 
     private final int x;
@@ -16,6 +20,12 @@ public abstract class Crop implements Drawable {
     private float cropTimer = 0f;
     private boolean readyToCollect = false;
     
+    /**
+     * Creates a crop at a fixed tile position.
+     *
+     * @param x x tile coordinate
+     * @param y y tile coordinate
+     */
     public Crop(int x, int y) {
         this.x = x;
         this.y = y;

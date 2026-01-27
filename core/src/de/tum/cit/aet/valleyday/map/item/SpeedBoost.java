@@ -5,7 +5,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
- * A SpeedBoost is a static object, that the player can pick up
+ * A SpeedBoost is a static object, that the player can pick up,
+ * boosts a player by 1.5x after pick up
  */
 public class SpeedBoost extends GeneralObject {
 

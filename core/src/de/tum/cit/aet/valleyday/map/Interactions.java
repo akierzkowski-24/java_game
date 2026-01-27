@@ -14,11 +14,16 @@ import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
 import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
+/**
+ * Central place for player interactions that are not pure movement.
+ * Handles: harvesting, planting, picking up tools/boosts, and placing scarecrows.
+ * Called once per frame from {@link GameMap#tick(float)}.
+ */
 public class Interactions {
 
     /**
-     * updates interactions every frame
-     * checks if we need to handle tool pickups or other actions
+     * Updates interactions every frame
+     * Checks tool pickup, then handles the context action and planting if nothing was harvested.
      * 
      * @param map       the current map
      * @param deltaTime time passed
@@ -41,6 +46,8 @@ public class Interactions {
      * 
      * @param map    where the crops are
      * @param player well, the player's character
+     * 
+     * @return true if a crop was harvested, otherwise false
      */
 
     public static boolean handleContextAction(GameMap map, Player player) {
@@ -60,7 +67,8 @@ public class Interactions {
     }
 
     /**
-     * handles planting seed logic
+     * Handles planting seed logic,
+     * Only plants if the tile is soil, not blocked, and not already occupied by a crop/path/debris.
      * 
      * @param map    where the crops are
      * @param player well, the player's character
@@ -95,21 +103,21 @@ public class Interactions {
     }
 
     /**
-     * logic for picking up tools from the ground
-     * handles shovels, watering cans and fertilizer effects when walked over
+     * Logic for picking up tools from the ground
+     * Handles shovels, watering cans, fertilizer, +30 bonus time, 1.5x speed effects when walked over,
+     * And scarecrow pickup/placement when pressed R
      * 
      * @param map    map with all the items
      * @param player the player collecting stuff
      */
 
     public static void handleTools(GameMap map, Player player) {
-
         for (Shovel shovel : map.getShovels()) {
             Position shovelPosition = new Position(Math.round(shovel.getX()), Math.round(shovel.getY()));
             if (shovelPosition.equals(player.currentPosition())) {
                 player.hasShovel(true);
                 System.out.println("Picked up a Shovel!");
-                // removes the shovel that player stepped on and brakes the loop
+                // removes the shovel that player stepped on and breaks the loop
                 map.getShovels().remove(shovel);
                 SoundEffect.TOOL_COLLECT.play();
                 break;
@@ -171,10 +179,10 @@ public class Interactions {
                 break;
             }
         }
+
         // increases RemainingDayLight by 30 if a bonusTime is collected
         if (player.collectedBonusTime()) {
             map.setRemainingDaylight(map.getRemainingDaylight() + 30);
-            player.setCollectedBonusTime(false);
         }
 
         for (SpeedBoost speedBoost : map.getSpeedBoosts()) {

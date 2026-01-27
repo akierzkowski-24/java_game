@@ -24,8 +24,11 @@ public class Hud {
     private final BitmapFont font;
     /** The camera used to render the HUD. */
     private final OrthographicCamera camera;
-    // The GameMap
+
     private final GameMap map;
+
+    private float bonusTimePopupTimer = 0f;
+    private static final float BONUS_POPUP_DURATION = 2.0f;
 
     public Hud(SpriteBatch spriteBatch, BitmapFont font, GameMap map) {
         this.spriteBatch = spriteBatch;
@@ -39,12 +42,21 @@ public class Hud {
      * This uses a different OrthographicCamera so that the HUD is always fixed on
      * the screen.
      */
-    public void render() {
+    public void render(float deltaTime) {
         // Render from the camera's perspective
         spriteBatch.setProjectionMatrix(camera.combined);
         // Start drawing
         spriteBatch.begin();
         // Draw the HUD elements
+        if (bonusTimePopupTimer > 0) {
+        bonusTimePopupTimer -= deltaTime;
+        }
+        if (bonusTimePopupTimer > 0f) {
+            font.setColor(Color.YELLOW);
+            font.draw(spriteBatch, "+30 seconds!", 270, Gdx.graphics.getHeight() - 40);
+            font.setColor(Color.WHITE);
+        }
+        
         if (map.isQuotaReached() && map.isExitFound()) {
                 font.setColor(Color.GREEN);
                 font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() + " (Go to exit!)",
@@ -79,7 +91,7 @@ public class Hud {
             spriteBatch.draw(Textures.SPEED_BOOST, currentX, Gdx.graphics.getHeight() - 140, 40, 40);
             currentX += 50;
         }
-        
+  
             spriteBatch.draw(Textures.CARROT_STAGES[0], currentX, Gdx.graphics.getHeight() - 140, 40, 40);
             // smaller font to put in the corner
             font.getData().setScale(0.7f);
@@ -92,6 +104,15 @@ public class Hud {
         // Finish drawing
         spriteBatch.end();
     }
+    
+    /**
+     * Triggers the "+30 seconds" popup for a short duration.
+     */
+    public void showBonusTimePopup() {
+    bonusTimePopupTimer = BONUS_POPUP_DURATION;
+}
+
+
 
     /**
      * Resizes the HUD when the screen size changes.

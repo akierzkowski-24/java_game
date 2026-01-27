@@ -75,7 +75,7 @@ public class MenuScreen implements Screen {
             }
         });
 
-        // sends the user to files to choose a .properties map file to load
+        // Opens a file chooser to load a .properties map file
         loadMapButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -115,7 +115,7 @@ public class MenuScreen implements Screen {
      */
     @Override
     public void render(float deltaTime) {
-        float frameTime = Math.min(deltaTime, 0.250f); // Cap frame time to 250ms to prevent spiral of death        ScreenUtils.clear(Color.BLACK);
+        float frameTime = Math.min(deltaTime, 0.250f); // Cap frame time to 250ms to prevent spiral of death
         ScreenUtils.clear(Color.BLACK);
         stage.act(frameTime); // Update the stage
         stage.draw(); // Draw the stage

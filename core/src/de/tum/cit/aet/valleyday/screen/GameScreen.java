@@ -86,7 +86,7 @@ public class GameScreen implements Screen {
 
         // Update the map state(if the game is not paused)
         if (!game.isPaused()) {
-            if (map.getRemainingDaylight() <= 0 || map.getPlayer().getEncounteredAnimalTimer() > 7f){ //|| map.getPlayer().hasEncounteredAnimal()) {
+            if (map.getRemainingDaylight() <= 0 || map.getPlayer().getEncounteredAnimalTimer() > 5f){ //|| map.getPlayer().hasEncounteredAnimal()) {
                 game.goToGameOver();
             }
             map.tick(frameTime);
@@ -98,13 +98,20 @@ public class GameScreen implements Screen {
         }
 
         // Update the camera
-        updateCamera();
+        if (map.getPlayer().hasEncounteredAnimal() == false) {
+            updateCamera();
+        }
 
         // Render the map on the screen
         renderMap();
 
+        if (map.getPlayer().collectedBonusTime()) {
+            hud.showBonusTimePopup();
+            map.getPlayer().setCollectedBonusTime(false);
+        }
+
         // Render the HUD on the screen
-        hud.render();
+        hud.render(deltaTime);
 
     }
 
@@ -140,9 +147,6 @@ public class GameScreen implements Screen {
         }
         for (int x = 0; x < map.getPathTiles().length; x++) {
             for (int y = 0; y < map.getPathTiles()[0].length; y++) {
-                if (map.getPathTiles()[x][y] != null) {
-                    draw(spriteBatch, map.getPathTiles()[x][y]);
-                }
                 if (map.getPathTiles()[x][y] != null) {
                     draw(spriteBatch, map.getPathTiles()[x][y]);
                 }
@@ -222,6 +226,7 @@ public class GameScreen implements Screen {
      * e.g. in the renderMap() method.
      * 
      * @param spriteBatch The SpriteBatch to draw with.
+     * @param drawable The drawable object to render.
      */
     private static void draw(SpriteBatch spriteBatch, Drawable drawable){
         draw(spriteBatch, drawable, 1.0f);

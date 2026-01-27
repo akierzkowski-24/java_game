@@ -1,5 +1,8 @@
 package de.tum.cit.aet.valleyday.map.item;
-
+/**
+ * Represents the different types of items that can be hidden under debris or rocks.
+ * These items are revealed once the corresponding tile is cleared by the player.
+ */
 public enum ItemUnderDebris {
     EXIT,
     FERTILIZER,

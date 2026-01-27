@@ -54,6 +54,14 @@ public class Player implements Drawable {
     private float encounteredAnimalTimer = 0f;
     private Body body;
 
+
+    /**
+     * Creates the player at the given start position and spawns its Box2D hitbox.
+     *
+     * @param world Box2D world the player exists in
+     * @param x     starting x position (tile coords)
+     * @param y     starting y position (tile coords)
+     */
     public Player(World world, float x, float y) {
         this.hitbox = createHitbox(world, x, y);
     }
@@ -339,7 +347,6 @@ public class Player implements Drawable {
             
         }
     }
-
     /**
      * gets the current tile coordinates of the player
      * 

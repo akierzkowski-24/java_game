@@ -11,26 +11,19 @@ import java.util.Set;
 import de.tum.cit.aet.valleyday.map.item.ItemUnderDebris;
 
 /**
- * Pure data holder for map information
+ * Pure data holder for parsed map information.
+ * Stores tile positions, hidden items, and spawn points.
  */
 public class MapBlueprint {
-    //Position of indestructible tiles
     private final Set<Position> fences = new HashSet<>();
     private final Set<Position> debris = new HashSet<>();
-    //Postiion of the wildlife
     private final List<Position> animalSpawnPositions = new ArrayList<>();
-    // Items hidden under debris tiles
     private final Map<Position, ItemUnderDebris> itemsUnderDebris = new HashMap<>();
 
-    //Starting position of the player
     private Position entrance;
-    //position of the exit
     private Position exit;
-
-    //tells if the exit was given in the file of the map
     private boolean exitDefined = false;
 
-    // Map bounds
     private int maxX = 0;
     private int maxY = 0;
 
@@ -38,12 +31,11 @@ public class MapBlueprint {
      * Adds one tile entry from the map file to this blueprint.
      * @param x tile x coordinate
      * @param y tile y coordinate
-     * @param type object type (0..7)
+     * @param type object type (0..9)
      */
     public void addTile(int x, int y, int type) {
         Position pos = new Position(x, y);
 
-        // Updates bounds
         maxX = Math.max(maxX, x);
         maxY = Math.max(maxY, y);
 
@@ -93,7 +85,6 @@ public class MapBlueprint {
                 debris.add(pos);
                 itemsUnderDebris.put(pos, ItemUnderDebris.SPEED_BOOST);
                 break;
-
             default:
                 break;
         }
@@ -101,6 +92,8 @@ public class MapBlueprint {
 
     /**
      * If the map file did not give an exit, generate one under random debris.
+     *
+     * @param random random generator used to choose the debris tile
      */
     public void addExitIfMissing(Random random) {
         if (exitDefined) return;
@@ -116,7 +109,6 @@ public class MapBlueprint {
     }
 
 
-    // Getters
 
     public Position getEntrance() {
         return entrance;

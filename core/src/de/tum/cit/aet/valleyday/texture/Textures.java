@@ -24,9 +24,13 @@ public class Textures {
     public static final TextureRegion WATERING_CAN = SpriteSheet.TILEMAP.at(11, 12);
     public static final TextureRegion FERTILIZER = SpriteSheet.FERTILIZER.at(1, 1);
     public static final TextureRegion SHOVEL = SpriteSheet.TILEMAP.at(11, 9);
-
+    
+    /**
+     * Texture stages for carrot growth:
+     * seed → sprout → mature → rotten
+     */
     public static final TextureRegion[] CARROT_STAGES = {
-        SpriteSheet.CarrotSeed.at(1, 1),
+        SpriteSheet.CARROT_SEED.at(1, 1),
         SpriteSheet.BASICS.at(6, 9),
         SpriteSheet.BASICS.at(4, 9),
         SpriteSheet.BASICS.at(7,12)

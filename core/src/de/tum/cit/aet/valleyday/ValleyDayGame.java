@@ -95,7 +95,7 @@ public class ValleyDayGame extends Game {
         this.setScreen(new VictoryScreen(this)); // Set the current screen to GameScreen
     }
     /**
-     * Switches to the victory screen.
+     * Switches to the GameOver screen.
      */
     public void goToGameOver() {
         this.setScreen(new GameOverScreen(this)); // Set the current screen to GameScreen
@@ -104,7 +104,11 @@ public class ValleyDayGame extends Game {
 
 
 
-    // loads the game with the given file 
+    /**
+     * Loads the map from a .properties file and starts the game.
+     *
+     * @param file the selected map file
+     */
     public void startGameWithMap(FileHandle file) {
     MapLoader loader = new MapLoader();
     MapBlueprint blueprint = loader.load(file);

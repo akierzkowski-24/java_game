@@ -116,6 +116,10 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
         // how much time is remaining to finish the game
         private float RemainingDaylight = 300f;
 
+        //counter for animal Despawning after being shooed
+        private final java.util.Map<Animal, Float> shooDespawnTimers = new java.util.HashMap<>();
+        private static final float SHOO_DESPAWN_TIME = 5f;
+
         public GameMap(ValleyDayGame game) {
             this.game = game;
             this.world = new World(Vector2.Zero, true);
@@ -254,6 +258,23 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
                 }
             }
 
+            for (Animal animal : animals) {
+            // Start + run despawn timer once the animal is "shooed" (not alive)
+            if (!animal.isAlive()) {
+                shooDespawnTimers.putIfAbsent(animal, SHOO_DESPAWN_TIME);
+                shooDespawnTimers.put(animal, shooDespawnTimers.get(animal) - frameTime);
+
+                if (shooDespawnTimers.get(animal) <= 0f) {
+                    animal.destroyBody(world);
+                }
+            }
+        }
+
+        // Remove animals that finished their timer
+        animals.removeIf(a -> 
+            shooDespawnTimers.containsKey(a) && shooDespawnTimers.get(a) <= 0f
+         );
+
             // Inside GameMap.tick
             if (this.player.isRemovingDebris()) {
                 interactWithDebris(this.player.facingTile());
@@ -299,7 +320,14 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
             return distSquared < collisionThresholdSquared;
         }
-
+    /**
+     * Handles removing debris/rocks on the tile the player is facing.
+     *  Sand debris can be removed with or without a shovel (different sound speed).
+     *  Rocks require a shovel to be removed.
+     *  If something is hidden under the removed tile, it gets spawned into the world.
+     *
+     * @param pos tile position the player is interacting with (usually facing tile)
+     */
         public void interactWithDebris(Position pos) {
             int x = pos.getX(); 
             int y = pos.getY();
@@ -427,7 +455,14 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
         }
 
-        // general check if a tile is blocked
+        /**
+         * Checks whether a tile is blocked for movement (fences, chest, debris/rocks, animals).
+         *
+         * @param x    tile x
+         * @param y    tile y
+         * @param self the asking animal (so animals can ignore themselves)
+         * @return true if the tile cannot be entered
+         */
         public boolean isTileBlocked(int x, int y, Animal self) {
             if (isFenceOnTile(x, y)) {
                 return true;
@@ -456,7 +491,14 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
             return false;
         }
 
-        // Checks whether the following tile has animal on it
+        /**
+         * Checks whether a tile is currently occupied by any animal.
+         *
+         * @param x    tile x
+         * @param y    tile y
+         * @param self the asking animal (optional self-ignore)
+         * @return true if an animal is on that tile
+         */
         public boolean isAnimalOnTile(int x, int y, Animal self) {
             for (Animal animal : animals){
                 if (animal != null && Math.round(animal.getX()) == x && Math.round(animal.getY()) == y){
@@ -467,7 +509,14 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
             return false;
         }
 
-        // checks is a fence is on a tile
+        /**
+         * Checks whether a fence exists at the given tile position.
+         * Also treats out of bounds as blocked.
+         *
+         * @param x tile x
+         * @param y tile y
+         * @return true if a fence blocks this tile (or tile is outside the map)
+         */
         public boolean isFenceOnTile(int x, int y) {
 
             if (fenceTiles == null)
@@ -485,22 +534,24 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 
             return col[y] != null;
         }
-    // generates a path based on the amounts of fences in rows and columns
-    public void generatePaths() {
-        int w = blueprint.getWidth();
-        int h = blueprint.getHeight();
+        /**
+         * Generates path tiles by choosing a few fence-light rows/columns and filling them.
+         */
+        public void generatePaths() {
+            int w = blueprint.getWidth();
+            int h = blueprint.getHeight();
 
-        pathTiles = new PathTile[w][h];
+            pathTiles = new PathTile[w][h];
 
-        // Saves all available columns for paths
-        List<Integer> okCols = new ArrayList<>();
-        for (int x = 0; x < w; x++) {
-            int fenceCount = 0;
-            for (int y = 0; y < h; y++) {
-                if (fenceTiles[x][y] != null) fenceCount++;
+            // Saves all available columns for paths
+            List<Integer> okCols = new ArrayList<>();
+            for (int x = 0; x < w; x++) {
+                int fenceCount = 0;
+                for (int y = 0; y < h; y++) {
+                    if (fenceTiles[x][y] != null) fenceCount++;
+                }
+                if (fenceCount <= 4) okCols.add(x);
             }
-            if (fenceCount <= 4) okCols.add(x);
-        }
 
         // Saves all available rows for paths
         List<Integer> okRows = new ArrayList<>();
@@ -538,16 +589,21 @@ import de.tum.cit.aet.valleyday.map.item.Scarecrow;
             }
         }
     }
+
     /**
-     * checks whether the Quota has been reached or not
+     * Checks if the harvest quota has been reached.
+     *
+     * @return true if harvested crops >= quota
      */
     public boolean isQuotaReached() {
     return plantsHarvested >= harvestQuota;
     }
-    /**
-     * checks whether the Exit was found or not
-     */
 
+    /**
+     * Checks if the exit has already been revealed (spawned from debris).
+     *
+     * @return true if at least one exit tile exists
+     */
     public boolean isExitFound() {
     return exits != null && !exits.isEmpty();
     }

@@ -4,13 +4,19 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 import de.tum.cit.aet.valleyday.texture.Textures;
 
+/**
+ * Concrete crop implementation for carrots.
+ * Uses different textures depending on the current growth stage.
+ */
 public class Carrot extends Crop {
     
     public Carrot(int x, int y) {
        super(x, y);
     }
 
-    // Loads the carrot in its current growth stage
+    /**
+     * Loads the carrot texture based on its current growth stage.
+     */
     @Override
     public TextureRegion getCurrentAppearance() {
         return switch(super.cropStage){

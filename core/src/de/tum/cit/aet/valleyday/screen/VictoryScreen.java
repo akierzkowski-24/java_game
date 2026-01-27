@@ -77,7 +77,7 @@ public class VictoryScreen implements Screen {
             }
         });
 
-        // sends the user to files to choose a .properties map file to load
+        // Returns to the main menu
         backToMenuButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

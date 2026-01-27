@@ -41,7 +41,7 @@ public abstract class Animal implements Drawable {
     // checks if the snail is alive
     private boolean isAlive;
     private int goDirection = 0;
-    private final Body hitbox;
+    protected Body hitbox;
 
     /**
      * Creates an animal at the given tile coordinates and links it to the player (for chasing/shooing).
@@ -290,6 +290,9 @@ public abstract class Animal implements Drawable {
      * the crop gets destroyed
      */
     public void animalDestroyCrop(GameMap map) {
+        if (!isAlive) {
+            return;
+        }
         for (Crop crop : map.getCrops()) {
             if (gridX == crop.getX() && gridY == crop.getY()) {
                 System.out.println("animal destroyed a crop");
@@ -448,6 +451,12 @@ public abstract class Animal implements Drawable {
         }
 
         return false;
+    }
+    public void destroyBody(World world) {
+        if (hitbox != null) {
+            world.destroyBody(hitbox);
+            hitbox = null;
+        }
     }
 
     /**

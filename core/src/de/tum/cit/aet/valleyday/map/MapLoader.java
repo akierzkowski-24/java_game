@@ -6,17 +6,25 @@ import java.util.Random;
 
 /**
  * Loads a Valley Day map from a .properties file.
- *has the format: x,y=type
+ * has the format: x,y=type
  */
 public class MapLoader {
 
     private final Random random = new Random();
 
-    // Helper method to skip over empty lines and comments
+    /**
+     * Checks whether a line should be skipped (empty or comment).
+     */
     private boolean shouldSkipLine(String line) {
         return line.isEmpty() || line.startsWith("#");
     }
-
+    
+    /**
+     * Loads and parses a map file into a {@link MapBlueprint}.
+     *
+     * @param file map file handle
+     * @return parsed map blueprint
+     */
     public MapBlueprint load(FileHandle file) {
         String fileText = file.readString();
         String[] lines = fileText.split("\\r?\\n");

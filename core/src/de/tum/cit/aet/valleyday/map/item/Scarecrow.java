@@ -5,18 +5,19 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import de.tum.cit.aet.valleyday.texture.Textures;
 
 /**
- * A BonusTime is a static object, that the player can pick up
+ * A scarecrow is a static object that scares animals within a certain range.
+ * While visible, animals will avoid tiles close to the scarecrow.
  */
 public class Scarecrow extends GeneralObject {
 
+    private boolean visible;
+
     /**
-     * Create a BonusTime at the given position.
+     * Create a Scarecrow at the given position.
      * 
      * @param x The X position.
      * @param y The Y position.
      */
-    private boolean visible;
-
     public Scarecrow(float x, float y, boolean isVisible) {
         super(x, y);
         this.visible = isVisible;
