@@ -2,6 +2,7 @@ package de.tum.cit.aet.valleyday.map;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -207,20 +208,43 @@ import de.tum.cit.aet.valleyday.map.loading.ItemUnderDebris;
             this.fenceTiles = new Fence[w][h];
             this.rockTiles  = new Rock[w][h];
 
-            // Sets true to only the positions where there are debris and fences according
-            // to .properties
-            for (Position p : blueprint.getDebris()) {
-                ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
-                if (item != ItemUnderDebris.SHOVEL && Math.random() < 0.25) {
-                    rockTiles[p.getX()][p.getY()] = new Rock(world, p.getX(), p.getY(), item);
-                    
-                }
-                else{
-                    debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
-                }
-                
+            /**
+             * Generates rocks and debris while ensuring the shovel
+             * is always reachable. Falls back to no rocks if needed.
+             */
+            final int MAX_ATTEMPTS = 30;
+            for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
 
+                // 1) clear previous attempt
+                for (Position p : blueprint.getDebris()) {
+                    rockTiles[p.getX()][p.getY()] = null;
+                    debrisTiles[p.getX()][p.getY()] = null;
+                }
+
+                // 2) generate rocks/debris
+                for (Position p : blueprint.getDebris()) {
+                    ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
+
+                    if (item != ItemUnderDebris.SHOVEL && Math.random() < 0.25) {
+                        rockTiles[p.getX()][p.getY()] = new Rock(world, p.getX(), p.getY(), item);
+                    } else {
+                        debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
+                    }
+                }
+
+                if (isShovelReachable(blueprint, rockTiles, fenceTiles)) {
+                    break; // success
+                }
+
+                if (attempt == MAX_ATTEMPTS - 1) {
+                    for (Position p : blueprint.getDebris()) {
+                        ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
+                        rockTiles[p.getX()][p.getY()] = null;
+                        debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
+                    }
+                }
             }
+
             for (Position p : blueprint.getFences()) {
                 fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY(), blueprint.getWidth(), blueprint.getHeight());
             }
@@ -554,7 +578,7 @@ import de.tum.cit.aet.valleyday.map.loading.ItemUnderDebris;
                 for (int y = 0; y < h; y++) {
                     if (fenceTiles[x][y] != null) fenceCount++;
                 }
-                if (fenceCount <= 4) okCols.add(x);
+                if (fenceCount <= 8) okCols.add(x);
             }
 
         // Saves all available rows for paths
@@ -564,7 +588,7 @@ import de.tum.cit.aet.valleyday.map.loading.ItemUnderDebris;
             for (int x = 0; x < w; x++) {
                 if (fenceTiles[x][y] != null) fenceCount++;
             }
-            if (fenceCount <= 2) okRows.add(y);
+            if (fenceCount <= 8) okRows.add(y);
         }
 
         // Pick indices: smallest, middle, largest
@@ -656,6 +680,60 @@ import de.tum.cit.aet.valleyday.map.loading.ItemUnderDebris;
         }
         return false;
     }
+
+    /**
+    * Checks that the shovel can be reached from the entrance
+    * without destroying rocks, preventing soft-lock maps.
+    */
+    private boolean isShovelReachable(MapBlueprint blueprint, Rock[][] rockTiles, Fence[][] fenceTiles) {
+    Position start = blueprint.getEntrance();
+    if (start == null) return true;
+
+    // find shovel position (where the SHOVEL is hidden under debris)
+    Position shovelPos = null;
+    for (Map.Entry<Position, ItemUnderDebris> e : blueprint.getItemsUnderDebris().entrySet()) {
+        if (e.getValue() == ItemUnderDebris.SHOVEL) {
+            shovelPos = e.getKey();
+            break;
+        }
+    }
+    if (shovelPos == null) return true;
+
+    int w = blueprint.getWidth();
+    int h = blueprint.getHeight();
+
+    boolean[][] visited = new boolean[w][h];
+    java.util.ArrayDeque<Position> q = new java.util.ArrayDeque<>();
+    q.add(start);
+    visited[start.getX()][start.getY()] = true;
+
+    int[] dx = { 1, -1, 0, 0 };
+    int[] dy = { 0, 0, 1, -1 };
+
+    while (!q.isEmpty()) {
+        Position cur = q.removeFirst();
+        if (cur.equals(shovelPos)) return true;
+
+        for (int i = 0; i < 4; i++) {
+            int nx = cur.getX() + dx[i];
+            int ny = cur.getY() + dy[i];
+
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            if (visited[nx][ny]) continue;
+
+            // blocked by fence
+            if (fenceTiles[nx][ny] != null) continue;
+
+            // blocked by rock (cannot remove without shovel)
+            if (rockTiles[nx][ny] != null) continue;
+
+            visited[nx][ny] = true;
+            q.add(new Position(nx, ny));
+        }
+    }
+
+    return false;
+}
 
 
         /** Returns the player on the map. */
