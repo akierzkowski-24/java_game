@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import de.tum.cit.aet.valleyday.ValleyDayGame;
 import de.tum.cit.aet.valleyday.map.GameMap;
+import de.tum.cit.aet.valleyday.map.Interactions;
 import de.tum.cit.aet.valleyday.map.animals.Animal;
 import de.tum.cit.aet.valleyday.map.animals.Snail;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
@@ -89,6 +90,7 @@ public class GameScreen implements Screen {
             if (map.getRemainingDaylight() <= 0 || map.getPlayer().isAlreadyOutOfBounds()){ 
                 game.goToGameOver();
             }
+            Interactions.update(map, frameTime, hud);
             map.tick(frameTime);
 
         }

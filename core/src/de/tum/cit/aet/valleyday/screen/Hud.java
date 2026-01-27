@@ -27,8 +27,11 @@ public class Hud {
 
     private final GameMap map;
 
+    private String popupMessage = "";
+    private float popupTimer = 0f;
+    private static final float POPUP_DURATION = 2.0f;
+    private Color popupColor = Color.GREEN;
     private float bonusTimePopupTimer = 0f;
-    private static final float BONUS_POPUP_DURATION = 2.0f;
 
     public Hud(SpriteBatch spriteBatch, BitmapFont font, GameMap map) {
         this.spriteBatch = spriteBatch;
@@ -49,34 +52,49 @@ public class Hud {
         spriteBatch.begin();
         // Draw the HUD elements
         if (bonusTimePopupTimer > 0) {
-        bonusTimePopupTimer -= deltaTime;
+            bonusTimePopupTimer -= deltaTime;
         }
         if (bonusTimePopupTimer > 0f) {
             font.setColor(Color.YELLOW);
             font.draw(spriteBatch, "+30 seconds!", 270, Gdx.graphics.getHeight() - 40);
             font.setColor(Color.WHITE);
         }
-        
+
+        // other timers
+        if (popupTimer > 0) {
+            popupTimer -= deltaTime;
+            font.setColor(popupColor);
+            // Centers the text roughly (adjust x/y as needed for your specific font size)
+            float textX = (Gdx.graphics.getWidth() / 2f) - 100;
+            float textY = Gdx.graphics.getHeight() - 100;
+
+            font.draw(spriteBatch, popupMessage, textX, textY);
+            font.setColor(Color.WHITE); // Reset
+        }
+
+
         if (map.isQuotaReached() && map.isExitFound()) {
-                font.setColor(Color.GREEN);
-                font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() + " (Go to exit!)",
-                10, Gdx.graphics.getHeight() - 70);
-        }
-        else if (map.isQuotaReached()) {
-                font.setColor(Color.GREEN);
-                font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota() + " (Find the exit!)",
-                10, Gdx.graphics.getHeight() - 70);
-        }
-        else {
-                font.draw(spriteBatch, "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota(),
-                10, Gdx.graphics.getHeight() - 70);
+            font.setColor(popupColor);
+            font.draw(spriteBatch,
+                    "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota()
+                            + " (Go to exit!)",
+                    10, Gdx.graphics.getHeight() - 70);
+        } else if (map.isQuotaReached()) {
+            font.setColor(popupColor);
+            font.draw(spriteBatch,
+                    "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota()
+                            + " (Find the exit!)",
+                    10, Gdx.graphics.getHeight() - 70);
+        } else {
+            font.draw(spriteBatch,
+                    "Crops harvested: " + Math.round(map.getPlantsHarvested()) + "/" + map.getHarvestQuota(),
+                    10, Gdx.graphics.getHeight() - 70);
         }
         font.setColor(Color.WHITE);
         font.draw(spriteBatch, "Time Left: " + Math.round(map.getRemainingDaylight()), 10,
                 Gdx.graphics.getHeight() - 40);
         font.draw(spriteBatch, "Press Esc to Pause!", 10, Gdx.graphics.getHeight() - 10);
 
-        
         int currentX = 0;
 
         if (map.getPlayer().hasShovel()) {
@@ -91,29 +109,30 @@ public class Hud {
             spriteBatch.draw(Textures.SPEED_BOOST, currentX, Gdx.graphics.getHeight() - 140, 40, 40);
             currentX += 50;
         }
-  
-            spriteBatch.draw(Textures.CARROT_STAGES[0], currentX, Gdx.graphics.getHeight() - 140, 40, 40);
-            // smaller font to put in the corner
-            font.getData().setScale(0.7f);
-            font.draw(spriteBatch, "x" + "inf", currentX + 20,
-                    Gdx.graphics.getHeight() - 140 + 15);
-            font.getData().setScale(1.0f);
-            currentX += 50;
-        
+
+        spriteBatch.draw(Textures.CARROT_STAGES[0], currentX, Gdx.graphics.getHeight() - 140, 40, 40);
+        // smaller font to put in the corner
+        font.getData().setScale(0.7f);
+        font.draw(spriteBatch, "x" + "inf", currentX + 20,
+                Gdx.graphics.getHeight() - 140 + 15);
+        font.getData().setScale(1.0f);
+        currentX += 50;
 
         // Finish drawing
         spriteBatch.end();
     }
-    
+
     /**
      * Triggers the "+30 seconds" popup for a short duration.
      */
     public void showBonusTimePopup() {
-    bonusTimePopupTimer = BONUS_POPUP_DURATION;
-}
-
-
-
+        bonusTimePopupTimer = POPUP_DURATION;
+    }
+    // Triggers the tool collection pop ups
+    public void showPopup(String message) {
+        this.popupMessage = message;
+        this.popupTimer = POPUP_DURATION;
+    }
     /**
      * Resizes the HUD when the screen size changes.
      * This is called when the window is resized.

@@ -14,6 +14,7 @@ import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
 import de.tum.cit.aet.valleyday.map.loading.Position;
 import de.tum.cit.aet.valleyday.map.item.Scarecrow;
+import de.tum.cit.aet.valleyday.screen.Hud;
 
 /**
  * Central place for player interactions that are not pure movement.
@@ -30,10 +31,10 @@ public class Interactions {
      * @param deltaTime time passed
      */
 
-    public static void update(GameMap map, float deltaTime) {
+    public static void update(GameMap map, float deltaTime, Hud hud) {
         Player player = map.getPlayer();
 
-        handleTools(map, player);
+        handleTools(map, player, hud);
         boolean harvested = handleContextAction(map, player);
         if (!harvested) {
             handlePlantSeed(map, player);
@@ -118,7 +119,7 @@ public class Interactions {
      * @param player the player collecting stuff
      */
 
-    public static void handleTools(GameMap map, Player player) {
+    public static void handleTools(GameMap map, Player player, Hud hud) {
         for (Shovel shovel : map.getShovels()) {
             Position shovelPosition = new Position(Math.round(shovel.getX()), Math.round(shovel.getY()));
             if (shovelPosition.equals(player.currentPosition())) {
@@ -137,13 +138,14 @@ public class Interactions {
                 player.setCollectedWateringCan(true);
                 System.out.println("Picked up a Watering can!");
                 // removes the watering can that player stepped on and brakes the loop
-                map.getWateringCans().remove(wateringCan);
+                map.getWateringCans().remove(wateringCan);                
                 SoundEffect.TOOL_COLLECT.play();
                 break;
             }
         }
 
         if (player.collectedWateringCan()) {
+            hud.showPopup("Crops restored!");
             for (Crop crop : map.getCrops()) {
                 crop.setCropTimer(0);
                 if (crop.getCropStage() == 3) {
@@ -159,6 +161,7 @@ public class Interactions {
             if (fertilizerPosition.equals(player.currentPosition())) {
                 player.setCollectedFertilizer(true);
                 System.out.println("Picked up a fertilizer!");
+                
                 // removes the fertilizer that player stepped on and brakes the loop
                 map.getFertilizers().remove(fertilizer);
                 SoundEffect.TOOL_COLLECT.play();
@@ -166,6 +169,7 @@ public class Interactions {
             }
         }
         if (player.collectedFertilizer()) {
+            hud.showPopup("Crop growth +1!");
             for (Crop crop : map.getCrops()) {
                 crop.setCropStage(Math.min(crop.getCropStage() + 1, 2));
                 if (crop.getCropStage() == 2) {
@@ -195,7 +199,8 @@ public class Interactions {
         for (SpeedBoost speedBoost : map.getSpeedBoosts()) {
             Position speedPosition = new Position(Math.round(speedBoost.getX()), Math.round(speedBoost.getY()));
             if (speedPosition.equals(player.currentPosition())) {
-                System.out.println("Picked up a speedBoost!");
+                //System.out.println("Picked up a speedBoost!");
+                hud.showPopup("Picked up a speedBoost!");
                 // removes the speedBoost that player stepped on and brakes the loop
                 player.setCollectedSpeedBoost(true);
                 map.getSpeedBoosts().remove(speedBoost);
@@ -207,8 +212,8 @@ public class Interactions {
         for (Scarecrow scarecrow : map.getScarecrows()) {
             if (player.facingTile().equals(map.getChest().getPosition()) && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 map.getChest().setOpened(true);
-                System.out.println("Picked up a scarecrow!");
                 player.setHasScarecrow(true);
+                hud.showPopup("Picked up a scarecrow!");
                 map.getScarecrows().remove(scarecrow);
                 SoundEffect.TOOL_COLLECT.play();
                 break;

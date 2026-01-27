@@ -210,7 +210,7 @@ public class GameMap {
         this.debrisTiles = new Debris[w][h];
         this.fenceTiles = new Fence[w][h];
         this.rockTiles = new Rock[w][h];
-
+       
         /**
          * Generates rocks and debris while ensuring the shovel
          * is always reachable. Falls back to no rocks if needed.
@@ -236,7 +236,7 @@ public class GameMap {
             }
 
             if (isShovelReachable(blueprint, rockTiles, fenceTiles)) {
-                break; // success
+                break; 
             }
 
             if (attempt == MAX_ATTEMPTS - 1) {
@@ -259,6 +259,8 @@ public class GameMap {
                 this.flowers[x][y] = new Soil(x, y, this);
             }
         }
+        // rough estimate for a quota
+        harvestQuota = (w*h) / 20;
         generatePaths();
     }
 
@@ -308,12 +310,11 @@ public class GameMap {
         // Remove animals that finished their timer
         animals.removeIf(a -> shooDespawnTimers.containsKey(a) && shooDespawnTimers.get(a) <= 0f);
 
-        // Inside GameMap.tick
         if (this.player.isRemovingDebris()) {
             interactWithDebris(this.player.facingTile());
         }
 
-        Interactions.update(this, frameTime);
+       
 
         doPhysicsStep(frameTime);
 
