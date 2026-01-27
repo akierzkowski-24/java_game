@@ -261,7 +261,10 @@ public class GameScreen implements Screen {
      */
     @Override
     public void resize(int width, int height) {
-        mapCamera.setToOrtho(false);
+        mapCamera.viewportWidth = width;
+        mapCamera.viewportHeight = height;
+        mapCamera.update();
+
         hud.resize(width, height);
     }
 

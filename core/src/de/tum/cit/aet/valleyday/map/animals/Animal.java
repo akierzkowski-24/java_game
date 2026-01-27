@@ -521,6 +521,6 @@ public abstract class Animal implements Drawable {
      * @return current tile position
      */
     public Position getCurrentPosition() {
-        return new Position(gridX, gridY);
+        return new Position((int) visualX, (int) visualY);
     }
 }

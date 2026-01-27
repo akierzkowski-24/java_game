@@ -46,7 +46,7 @@ public class MenuScreen implements Screen {
         stage.addActor(table); // Add the table to the stage
 
         // Add a label as a title
-        table.add(new Label("Hello World from the Menu!", game.getSkin(), "title")).padBottom(80).row();
+        table.add(new Label("Welcome to Valley Day!", game.getSkin(), "title")).padBottom(80).row();
 
         TextButton loadMapButton = new TextButton("Load Map", game.getSkin());  
         TextButton exitGameButton = new TextButton("Exit Game", game.getSkin());
