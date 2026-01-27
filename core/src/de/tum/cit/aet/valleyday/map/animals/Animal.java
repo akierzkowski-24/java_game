@@ -418,8 +418,8 @@ public abstract class Animal implements Drawable {
                 // sometimes didnt work only for the visual so we check both to be safe
                 boolean hitLogical = (this.gridX == targetTileX && this.gridY == targetTileY);
                 // the +0.5 centers it on the tile, found in debugging
-                boolean hitVisual = Math.abs(this.visualX - (targetTileX + 0.5f)) < 0.9f
-                        && Math.abs(this.visualY - (targetTileY + 0.5f)) < 0.9f;
+                boolean hitVisual = Math.abs(this.visualX - (targetTileX + 0.5f)) < 0.6f
+                        && Math.abs(this.visualY - (targetTileY + 0.5f)) < 0.6f;
 
                 if (hitLogical || hitVisual) {
 

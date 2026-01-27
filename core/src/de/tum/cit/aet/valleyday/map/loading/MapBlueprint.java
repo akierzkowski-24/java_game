@@ -48,6 +48,7 @@ public class MapBlueprint {
 
             case 2:
                 entrance = pos;
+                    
                 break;
 
             case 3:

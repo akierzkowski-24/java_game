@@ -57,7 +57,8 @@ ValleyDayGame (extends Game)
         -> Debris
         -> Fence
         -> Rock
-       -> Exit
+        -> Exit
+        -> Entrance
        -> GeneralObject
         -> BonusTime
         -> Fertilizer
@@ -114,7 +115,7 @@ D: destroy debris (shovel required for rocks!)
     - Enter a temporary movement state
     - Cannot destroy crops
     - Are removed from the game after a short delay
-    
+
 - Items:
   - Fertilizer: increases crop's growth stage by 1 stage
   - Watering Can: brings rotten crop back to mature phase
@@ -125,6 +126,9 @@ D: destroy debris (shovel required for rocks!)
 
 - Exit:
  - There is one exit hidden under a debris, essential for victory
+
+- Entrance:
+  - There is one entrance teleport where the player appears at the beginning of the game
 
 - Camera & Effects:
   - Camera follows the player.

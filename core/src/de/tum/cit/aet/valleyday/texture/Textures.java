@@ -54,6 +54,7 @@ public class Textures {
     public static final TextureRegion ROCK = SpriteSheet.DEBRIS_TILES.at(1, 2);
     public static final TextureRegion SPEED_BOOST = SpriteSheet.SPEED_BOOSTER.at(1, 1);
     public static final TextureRegion BONUS_TIME = SpriteSheet.BONUS_TIME.at(1, 1);
+    public static final TextureRegion ENTRANCE = SpriteSheet.ENTRANCE.at(1,1);
 
 
 

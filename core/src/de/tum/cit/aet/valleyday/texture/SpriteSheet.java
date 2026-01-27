@@ -24,6 +24,8 @@ public enum SpriteSheet {
     /** The basic tiles spritesheet, which has a grid size of 16x16. */
     BASIC_TILES("basictiles.png", 16, 16),
 
+    ENTRANCE("bronze_teleport.png", 16, 16),
+
     /** The basics spritesheet with a grid size of 19x19. */
     BASICS("basics.png", 19, 19),
 

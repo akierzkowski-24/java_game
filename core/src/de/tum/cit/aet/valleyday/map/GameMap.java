@@ -19,6 +19,7 @@ import de.tum.cit.aet.valleyday.map.animals.Snail;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Chest;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Exit;
+import de.tum.cit.aet.valleyday.map.elementOfMap.Entrance;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Rock;
 import de.tum.cit.aet.valleyday.map.item.BonusTime;
@@ -78,6 +79,7 @@ public class GameMap {
     private final Player player;
 
     private final Chest chest;
+    private final Entrance entrance;
     private final List<Crop> crops = new ArrayList<>();
     // private final Crop crop;
 
@@ -139,6 +141,7 @@ public class GameMap {
         this.fenceTiles = null;
         this.chicken = null;
         this.rockTiles = null;
+        this.entrance = new Entrance(1, 3);
         // this.crop = null;
         if (this.snail != null)
             this.animals.add(this.snail);
@@ -166,6 +169,7 @@ public class GameMap {
         }
         this.player = new Player(this.world, start.getX(), start.getY());
         this.chest = new Chest(world, start.getX() + 1, start.getY());
+        this.entrance = new Entrance(start.getX(), start.getY());
         this.scarecrows.add(new Scarecrow(chest.getX(), chest.getY(), false));
         this.snail = null;
         this.birdy = null;
@@ -880,4 +884,8 @@ public class GameMap {
         return world;
     }
 
+    public Entrance getEntrance() {
+        return entrance;
+    }
+    
 }

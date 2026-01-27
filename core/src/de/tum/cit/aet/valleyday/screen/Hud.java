@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.Align;
 
 import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.texture.Textures;
@@ -32,12 +33,17 @@ public class Hud {
     private static final float POPUP_DURATION = 2.0f;
     private Color popupColor = Color.GREEN;
     private float bonusTimePopupTimer = 0f;
+    
 
     public Hud(SpriteBatch spriteBatch, BitmapFont font, GameMap map) {
         this.spriteBatch = spriteBatch;
         this.font = font;
         this.camera = new OrthographicCamera();
         this.map = map;
+
+        this.popupMessage = "To escape this world you \n must collect " + map.getHarvestQuota() +" crops";
+        this.popupTimer = 4.0f; 
+        this.popupColor = Color.RED; 
     }
 
     /**
@@ -50,6 +56,9 @@ public class Hud {
         spriteBatch.setProjectionMatrix(camera.combined);
         // Start drawing
         spriteBatch.begin();
+
+
+        
         // Draw the HUD elements
         if (bonusTimePopupTimer > 0) {
             bonusTimePopupTimer -= deltaTime;
@@ -63,14 +72,18 @@ public class Hud {
         // other timers
         if (popupTimer > 0) {
             popupTimer -= deltaTime;
+            
             font.setColor(popupColor);
-            // Centers the text roughly (adjust x/y as needed for your specific font size)
-            float textX = (Gdx.graphics.getWidth() / 2f) - 100;
-            float textY = Gdx.graphics.getHeight() - 100;
+            font.getData().setScale(2.5f);
 
-            font.draw(spriteBatch, popupMessage, textX, textY);
-            font.setColor(Color.WHITE); // Reset
+            // by vibes
+            font.draw(spriteBatch, popupMessage, 0, Gdx.graphics.getHeight() / 2f + 300, 
+                      Gdx.graphics.getWidth(), Align.center, true);
+
+            font.getData().setScale(1.0f);
+            font.setColor(Color.WHITE); 
         }
+
 
 
         if (map.isQuotaReached() && map.isExitFound()) {
@@ -129,8 +142,9 @@ public class Hud {
         bonusTimePopupTimer = POPUP_DURATION;
     }
     // Triggers the tool collection pop ups
-    public void showPopup(String message) {
+    public void showPopup(String message, Color color) {
         this.popupMessage = message;
+        this.popupColor = color;
         this.popupTimer = POPUP_DURATION;
     }
     /**

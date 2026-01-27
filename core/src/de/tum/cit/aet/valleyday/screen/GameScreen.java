@@ -205,8 +205,12 @@ public class GameScreen implements Screen {
 
 
         //(spriteBatch, map.getExit(), 0.5f);
+        if (map.getEntrance() != null) {
+            draw(spriteBatch, map.getEntrance());
+        }
         draw(spriteBatch, map.getChest());
         draw(spriteBatch, map.getPlayer());
+        
         // Draws the snail scaled down
         for (Animal animal : map.getAnimals()){
             if (animal instanceof Snail){

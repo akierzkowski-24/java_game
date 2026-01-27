@@ -2,6 +2,7 @@ package de.tum.cit.aet.valleyday.map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.Color;
 
 import de.tum.cit.aet.valleyday.audio.SoundEffect;
 import de.tum.cit.aet.valleyday.map.item.Carrot;
@@ -145,7 +146,7 @@ public class Interactions {
         }
 
         if (player.collectedWateringCan()) {
-            hud.showPopup("Crops restored!");
+            hud.showPopup("Crops restored!", Color.GREEN);
             for (Crop crop : map.getCrops()) {
                 crop.setCropTimer(0);
                 if (crop.getCropStage() == 3) {
@@ -169,7 +170,7 @@ public class Interactions {
             }
         }
         if (player.collectedFertilizer()) {
-            hud.showPopup("Crop growth +1!");
+            hud.showPopup("Crop growth +1!", Color.GREEN);
             for (Crop crop : map.getCrops()) {
                 crop.setCropStage(Math.min(crop.getCropStage() + 1, 2));
                 if (crop.getCropStage() == 2) {
@@ -200,7 +201,7 @@ public class Interactions {
             Position speedPosition = new Position(Math.round(speedBoost.getX()), Math.round(speedBoost.getY()));
             if (speedPosition.equals(player.currentPosition())) {
                 //System.out.println("Picked up a speedBoost!");
-                hud.showPopup("Picked up a speedBoost!");
+                hud.showPopup("Picked up a speed boost!", Color.GREEN);
                 // removes the speedBoost that player stepped on and brakes the loop
                 player.setCollectedSpeedBoost(true);
                 map.getSpeedBoosts().remove(speedBoost);
@@ -213,7 +214,7 @@ public class Interactions {
             if (player.facingTile().equals(map.getChest().getPosition()) && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 map.getChest().setOpened(true);
                 player.setHasScarecrow(true);
-                hud.showPopup("Picked up a scarecrow!");
+                hud.showPopup("Picked up a scarecrow!", Color.GREEN);
                 map.getScarecrows().remove(scarecrow);
                 SoundEffect.TOOL_COLLECT.play();
                 break;
