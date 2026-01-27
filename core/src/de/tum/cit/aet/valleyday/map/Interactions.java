@@ -38,7 +38,13 @@ public class Interactions {
         if (!harvested) {
             handlePlantSeed(map, player);
         }
-
+        if(player.isEncounteredAnimal()){
+            if (player.getX() < 0 || player.getY() < 0 || player.getX() >= map.getDebrisTiles().length
+                    || player.getY() >= map.getDebrisTiles()[0].length) {
+                player.setAlreadyOutOfBounds(true);
+                return;
+            }
+        }
     }
 
     /**

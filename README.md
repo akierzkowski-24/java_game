@@ -103,6 +103,7 @@ D: destroy debris (shovel required for rocks!)
 
 - Chest:
   - Can be opened and gives player a scarecrow
+
 - Crops:
   - Can be planted, grown, fertilized, watered, and harvested.
   - Can be destroyed by animals
@@ -113,6 +114,7 @@ D: destroy debris (shovel required for rocks!)
     - Enter a temporary movement state
     - Cannot destroy crops
     - Are removed from the game after a short delay
+    
 - Items:
   - Fertilizer: increases crop's growth stage by 1 stage
   - Watering Can: brings rotten crop back to mature phase
@@ -120,6 +122,7 @@ D: destroy debris (shovel required for rocks!)
   - Bonus Time: Adds 30 seconds to the Daylight Timer
   - Speed Boost: speeds up the players speed by 1.5x
   - Scarecrow: can be found in a chest
+
 - Exit:
  - There is one exit hidden under a debris, essential for victory
 

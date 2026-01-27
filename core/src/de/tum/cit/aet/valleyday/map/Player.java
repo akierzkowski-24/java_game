@@ -14,13 +14,11 @@ import de.tum.cit.aet.valleyday.map.loading.Position;
 import de.tum.cit.aet.valleyday.texture.Animations;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
-
 /**
  * Represents the player character in the game.
  * The player has a hitbox, so it can collide with other objects in the game.
  */
 public class Player implements Drawable {
-
 
     /**
      * Total time elapsed since the game started. We use this for calculating the
@@ -39,8 +37,13 @@ public class Player implements Drawable {
 
     // State checkers
     private boolean isRemovingDebris = false;
-    private float debrisTimer = 0f; 
+    private float debrisTimer = 0f;
     private static final float DEBRIS_REMOVAL_TIME = 1.0f;
+    // shoo delay thing, prevents also the short flicekrs
+    private static final float SHOO_COOLDOWN_DELAY = 1.5f;
+    private static final float MIN_SHOO_DURATION = 0.3f;
+    private float currentShooDuration = 0f;
+    private float shooCooldown = 0f;
     private boolean isAKeyPressed = false;
     private boolean isShooing = false;
     private boolean isWalking = false;
@@ -51,6 +54,7 @@ public class Player implements Drawable {
     private boolean collectedBonusTime = false;
     private boolean collectedSpeedBoost = false;
     private boolean encounteredAnimal = false;
+    private boolean isAlreadyOutOfBounds = false;
     private boolean hasScarecrow = false;
     private float encounteredAnimalTimer = 0f;
     private Body body;
@@ -149,26 +153,26 @@ public class Player implements Drawable {
             for (Fixture fixture : body.getFixtureList()) {
                 fixture.setSensor(true);
             }
-            encounteredAnimalTimer += frameTime;
+            //encounteredAnimalTimer += frameTime;
+            
             return;
         }
 
         // Skips the functions and checks if a key has been pressed
         isHarvesting = Gdx.input.isKeyPressed(Input.Keys.A);
-        isShooing = Gdx.input.isKeyPressed(Input.Keys.S);     
-        
-        if(Gdx.input.isKeyPressed(Input.Keys.D)){
+        shooing(frameTime);
+
+        if (Gdx.input.isKeyPressed(Input.Keys.D)) {
             debrisTimer += frameTime;
-            if(hasShovel){
+            if (hasShovel) {
                 // maybe adding twice equals in half a sec
                 debrisTimer += frameTime;
             }
-            if (debrisTimer >= DEBRIS_REMOVAL_TIME){
+            if (debrisTimer >= DEBRIS_REMOVAL_TIME) {
                 isRemovingDebris = true;
                 debrisTimer = 0f;
             }
-        }
-        else{
+        } else {
             debrisTimer = 0f;
             isRemovingDebris = false;
         }
@@ -183,8 +187,7 @@ public class Player implements Drawable {
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
             if (collectedSpeedBoost) {
                 velocity.y = 3f;
-            }
-            else{
+            } else {
                 velocity.y = 2f;
 
             }
@@ -195,8 +198,7 @@ public class Player implements Drawable {
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
             if (collectedSpeedBoost) {
                 velocity.y = -3f;
-            }
-            else{
+            } else {
                 velocity.y = -2f;
 
             }
@@ -209,8 +211,7 @@ public class Player implements Drawable {
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             if (collectedSpeedBoost) {
                 velocity.x = -3f;
-            }
-            else{
+            } else {
                 velocity.x = -2f;
 
             }
@@ -221,8 +222,7 @@ public class Player implements Drawable {
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             if (collectedSpeedBoost) {
                 velocity.x = 3f;
-            }
-            else{
+            } else {
                 velocity.x = 2f;
 
             }
@@ -231,6 +231,35 @@ public class Player implements Drawable {
             isWalking = true;
         }
 
+    }
+
+    /**
+     * Handles shooing, prevents short shooes and makes sure the player can't spam
+     * it
+     * 
+     * @param frameTime time passed
+     */
+    public void shooing(float frameTime) {
+        if (shooCooldown > 0) {
+            shooCooldown -= frameTime;
+        }
+
+        boolean wantsToShoo = Gdx.input.isKeyPressed(Input.Keys.S);
+        if (currentShooDuration > 0) {
+            currentShooDuration += frameTime;
+            isShooing = true;
+
+            if (!wantsToShoo && currentShooDuration > MIN_SHOO_DURATION) {
+                currentShooDuration = 0f;
+                shooCooldown = SHOO_COOLDOWN_DELAY;
+                isShooing = false;
+            }
+        } else {
+            if (wantsToShoo && shooCooldown <= 0) {
+                currentShooDuration += frameTime;
+                isShooing = true;
+            }
+        }
     }
 
     /**
@@ -243,13 +272,12 @@ public class Player implements Drawable {
     public TextureRegion getCurrentAppearance() {
         boolean isInteracting = Gdx.input.isKeyPressed(Input.Keys.D);
 
-
-        if (encounteredAnimal){
+        if (encounteredAnimal) {
             return Animations.CHARACTER_SHOOOING_LEFT.getKeyFrame(this.elapsedTime, true);
         }
         // We check the direction the character is facing/last faced
         switch (facingDirection) {
-            
+
             case UP:
                 if (isInteracting) {
                     return Animations.CHARACTER_REMOVING_DEBRIS_UP.getKeyFrame(this.elapsedTime, false);
@@ -320,8 +348,7 @@ public class Player implements Drawable {
                 return Animations.CHARACTER_STANDING_DOWN.getKeyFrame(this.elapsedTime, false);
         }
 
-    }   
-
+    }
 
     /**
      * calculates the position of the tile in front of the player
@@ -329,7 +356,7 @@ public class Player implements Drawable {
      * 
      * @return position object
      */
-    public Position facingTile(){
+    public Position facingTile() {
         // added rounding due to wrong approximations before
         int currentX = Math.round(this.getX());
         int currentY = Math.round(this.getY());
@@ -345,15 +372,16 @@ public class Player implements Drawable {
                 return new Position(currentX + 1, currentY);
             default:
                 return new Position(currentX, currentY);
-            
+
         }
     }
+
     /**
      * gets the current tile coordinates of the player
      * 
      * @return position object
      */
-    public Position currentPosition(){
+    public Position currentPosition() {
         return new Position(Math.round(getX()), Math.round(getY()));
     }
 
@@ -370,7 +398,6 @@ public class Player implements Drawable {
         // change every frame).
         return hitbox.getPosition().y;
     }
-
 
     public int getFacingDirection() {
         return facingDirection;
@@ -467,8 +494,19 @@ public class Player implements Drawable {
     public void setHasScarecrow(boolean hasScarecrow) {
         this.hasScarecrow = hasScarecrow;
     }
-    
-       
 
+    public boolean isAlreadyOutOfBounds() {
+        return isAlreadyOutOfBounds;
+    }
+
+    public void setAlreadyOutOfBounds(boolean isAlreadyOutOfBounds) {
+        this.isAlreadyOutOfBounds = isAlreadyOutOfBounds;
+    }
+
+    public boolean isEncounteredAnimal() {
+        return encounteredAnimal;
+    }
     
+    
+
 }

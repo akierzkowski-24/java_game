@@ -86,7 +86,7 @@ public class GameScreen implements Screen {
 
         // Update the map state(if the game is not paused)
         if (!game.isPaused()) {
-            if (map.getRemainingDaylight() <= 0 || map.getPlayer().getEncounteredAnimalTimer() > 5f){ //|| map.getPlayer().hasEncounteredAnimal()) {
+            if (map.getRemainingDaylight() <= 0 || map.getPlayer().isAlreadyOutOfBounds()){ 
                 game.goToGameOver();
             }
             map.tick(frameTime);

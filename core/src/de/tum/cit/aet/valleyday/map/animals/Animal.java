@@ -36,9 +36,9 @@ public abstract class Animal implements Drawable {
     private float targetX, targetY;
 
     public float elapsedTime;
-    public float animationTime; // just for the animations
+    public float animationTime; 
     Player player;
-    // checks if the snail is alive
+    // checks if the animal is alive
     private boolean isAlive;
     private int goDirection = 0;
     protected Body hitbox;
@@ -290,7 +290,7 @@ public abstract class Animal implements Drawable {
      * the crop gets destroyed
      */
     public void animalDestroyCrop(GameMap map) {
-        if (!isAlive) {
+        if (!isAlive || goDirection != 0) {
             return;
         }
         for (Crop crop : map.getCrops()) {
@@ -320,7 +320,26 @@ public abstract class Animal implements Drawable {
              * bar that shouldnt exceed 1 even if something happens
              * (it would brake the visualX and Y)
              */
+            
             float alpha = Math.min(1.0f, moveTimer / moveDuration);
+            if (alpha >= 1.0f) {
+                isMoving = false;
+                this.visualX = this.gridX;
+                this.visualY = this.gridY;
+
+                if (goDirection != 0) {
+                    // roundabout way of getting width and height of the map
+                    if (gridX < 0 || gridY < 0 || gridX >= map.getDebrisTiles().length
+                            || gridY >= map.getDebrisTiles()[0].length) {
+                        this.setAlive(false);                        
+                        this.destroyBody(map.getWorld());
+                        return;
+                    }
+                }
+
+                // we could despawn the animal if its far enough here
+                // map.getAnimals().remove(this);
+            }
 
             this.visualX = startX + (targetX - startX) * alpha;
             this.visualY = startY + (targetY - startY) * alpha;
@@ -330,13 +349,7 @@ public abstract class Animal implements Drawable {
                 hitbox.setTransform(visualX, visualY, 0);
             }
 
-            if (alpha >= 1.0f) {
-                isMoving = false;
-                this.visualX = this.gridX;
-                this.visualY = this.gridY;
-
-                // we could despawn the animal if its far enough here
-            }
+            
             return;
         }
 
@@ -412,7 +425,7 @@ public abstract class Animal implements Drawable {
 
                     // No hitboxes
                     this.hitbox.setActive(false);
-                    this.setAlive(false);
+                    //this.setAlive(false);
 
                     // 3. Set Direction
                     if (player.getFacingDirection() == player.getRIGHT()) {
