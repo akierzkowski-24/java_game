@@ -42,7 +42,7 @@ public class Hud {
         this.map = map;
 
         this.popupMessage = "To escape this world you \n must collect " + map.getHarvestQuota() +" crops";
-        this.popupTimer = 4.0f; 
+        this.popupTimer = 7.0f; 
         this.popupColor = Color.RED; 
     }
 
@@ -77,7 +77,7 @@ public class Hud {
             font.getData().setScale(2.5f);
 
             // by vibes
-            font.draw(spriteBatch, popupMessage, 0, Gdx.graphics.getHeight() / 2f + 300, 
+            font.draw(spriteBatch, popupMessage, 0, Gdx.graphics.getHeight() / 2f + 210, 
                       Gdx.graphics.getWidth(), Align.center, true);
 
             font.getData().setScale(1.0f);

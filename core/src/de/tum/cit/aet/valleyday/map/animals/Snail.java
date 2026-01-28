@@ -26,7 +26,7 @@ public class Snail extends Animal{
 
     @Override
     public TextureRegion getCurrentAppearance() {
-        return Textures.SNAIL_1;
+        return Textures.SNAIL;
     }   
     
     

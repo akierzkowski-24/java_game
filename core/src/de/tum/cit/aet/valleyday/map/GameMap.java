@@ -21,20 +21,19 @@ import de.tum.cit.aet.valleyday.map.elementOfMap.Debris;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Fence;
 import de.tum.cit.aet.valleyday.map.elementOfMap.Rock;
 import de.tum.cit.aet.valleyday.map.item.BonusTime;
-import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
-import de.tum.cit.aet.valleyday.map.item.Carrot;
 import de.tum.cit.aet.valleyday.map.item.Crop;
 import de.tum.cit.aet.valleyday.map.item.Entrance;
 import de.tum.cit.aet.valleyday.map.item.Exit;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
 import de.tum.cit.aet.valleyday.map.item.PathTile;
+import de.tum.cit.aet.valleyday.map.item.Scarecrow;
 import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.Soil;
+import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
-import de.tum.cit.aet.valleyday.map.loading.Position;
-import de.tum.cit.aet.valleyday.map.item.Scarecrow;
-import de.tum.cit.aet.valleyday.map.loading.MapBlueprint;
 import de.tum.cit.aet.valleyday.map.loading.ItemUnderDebris;
+import de.tum.cit.aet.valleyday.map.loading.MapBlueprint;
+import de.tum.cit.aet.valleyday.map.loading.Position;
 
 /**
  * Represents the game map.
@@ -81,15 +80,11 @@ public class GameMap {
     private final Chest chest;
     private final Entrance entrance;
     private final List<Crop> crops = new ArrayList<>();
-    // private final Crop crop;
 
-    private final Soil[][] flowers;
+    private final Soil[][] soil;
     // The map blueprint
     private final MapBlueprint blueprint;
 
-    private final Snail snail;
-    private final Birdy birdy;
-    private final Chicken chicken;
     private final List<Animal> animals = new ArrayList<>();
 
     // debris tiles array contains positions of debrises on X x Y
@@ -111,49 +106,29 @@ public class GameMap {
     // lists containing items under debris (not visible at first)
     private final List<Fertilizer> fertilizers = new ArrayList<>();
     private final List<WateringCan> wateringCans = new ArrayList<>();
-    private final List<Shovel> shovels = new ArrayList<>();
-    private final List<Exit> exits = new ArrayList<>();
+    private Shovel shovel;
+    private Exit exit;
     private final List<BonusTime> bonusTimes = new ArrayList<>();
     private final List<SpeedBoost> speedBoosts = new ArrayList<>();
     private final List<Scarecrow> scarecrows = new ArrayList<>();
 
     // how much time is remaining to finish the game
-    private float RemainingDaylight = 300f;
+    private float remainingDaylight = 300f;
 
     // counter for animal Despawning after being shooed
     private final java.util.Map<Animal, Float> shooDespawnTimers = new java.util.HashMap<>();
     private static final float SHOO_DESPAWN_TIME = 5f;
 
-    public GameMap(ValleyDayGame game) {
-        this.game = game;
-        this.world = new World(Vector2.Zero, true);
-        // Create a player with initial position (1, 3)
-        this.player = new Player(this.world, 1, 3);
-        // Create a chest in the middle of the map
-        this.chest = new Chest(world, 3, 3);
-        // Create flowers in a 7x7 grid
-        this.flowers = new Soil[7][7];
-        // just leave blueprint null here
-        this.snail = new Snail(world, 3, 5, player);
-        this.debrisTiles = null;
-        blueprint = null;
-        this.birdy = null;
-        this.fenceTiles = null;
-        this.chicken = null;
-        this.rockTiles = null;
-        this.entrance = new Entrance(1, 3);
-        // this.crop = null;
-        if (this.snail != null)
-            this.animals.add(this.snail);
-
-        for (int i = 0; i < flowers.length; i++) {
-            for (int j = 0; j < flowers[i].length; j++) {
-                this.flowers[i][j] = new Soil(i, j, this);
-            }
-        }
-    }
-
-    // New constructor that uses the given .properties file to load the map
+    /**
+     * Creates a new game map from a parsed map blueprint.
+     * The blueprint defines entrance, fences, debris, animals and hidden items.
+     * This constructor initializes all map tiles, spawns entities,
+     * generates debris and rocks, and ensures the shovel is reachable.
+     *
+     * @param game the main game instance
+     * @param blueprint the parsed map data from the properties file
+     * @throws IllegalStateException if no entrance tile is defined
+     */
     public GameMap(ValleyDayGame game, MapBlueprint blueprint) {
         this.game = game;
         this.world = new World(Vector2.Zero, true);
@@ -171,9 +146,6 @@ public class GameMap {
         this.chest = new Chest(world, start.getX() + 1, start.getY());
         this.entrance = new Entrance(start.getX(), start.getY());
         this.scarecrows.add(new Scarecrow(chest.getX(), chest.getY(), false));
-        this.snail = null;
-        this.birdy = null;
-        this.chicken = null;
 
         List<Position> animalPositions = blueprint.getAnimalSpawnPositions();
 
@@ -205,9 +177,6 @@ public class GameMap {
             animals.add(animal);
         }
 
-        // this.crop = ;
-        this.crops.add(new Carrot(4, 3));
-
         int w = blueprint.getWidth();
         int h = blueprint.getHeight();
         // Creates boolean array of widths and heights of the whole map size
@@ -215,57 +184,92 @@ public class GameMap {
         this.fenceTiles = new Fence[w][h];
         this.rockTiles = new Rock[w][h];
        
-        /**
-         * Generates rocks and debris while ensuring the shovel
-         * is always reachable. Falls back to no rocks if needed.
-         */
-        final int MAX_ATTEMPTS = 30;
-        for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-
-            // 1) clear previous attempt
-            for (Position p : blueprint.getDebris()) {
-                rockTiles[p.getX()][p.getY()] = null;
-                debrisTiles[p.getX()][p.getY()] = null;
-            }
-
-            // 2) generate rocks/debris
-            for (Position p : blueprint.getDebris()) {
-                ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
-
-                if (item != ItemUnderDebris.SHOVEL && Math.random() < 0.25) {
-                    rockTiles[p.getX()][p.getY()] = new Rock(world, p.getX(), p.getY(), item);
-                } else {
-                    debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
-                }
-            }
-
-            if (isShovelReachable(blueprint, rockTiles, fenceTiles)) {
-                break; 
-            }
-
-            if (attempt == MAX_ATTEMPTS - 1) {
-                for (Position p : blueprint.getDebris()) {
-                    ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
-                    rockTiles[p.getX()][p.getY()] = null;
-                    debrisTiles[p.getX()][p.getY()] = new Debris(world, p.getX(), p.getY(), item);
-                }
-            }
-        }
-
+        
         for (Position p : blueprint.getFences()) {
             fenceTiles[p.getX()][p.getY()] = new Fence(world, p.getX(), p.getY(), blueprint.getWidth(),
                     blueprint.getHeight());
         }
+        Position shovelPos = findShovelPos(blueprint);
+        // Generates rocks and debris while ensuring the shovel is always reachable.
+        // Falls back to no rocks if needed.
+        final int MAX_ATTEMPTS = 30;
+        for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
 
-        this.flowers = new Soil[w][h];
+            // 1) clear previous attempt (arrays + bodies)
+            for (Position p : blueprint.getDebris()) {
+                int x = p.getX();
+                int y = p.getY();
+
+                if (rockTiles[x][y] != null) {
+                    rockTiles[x][y].destroyBody(world);
+                    rockTiles[x][y] = null;
+                }
+                if (debrisTiles[x][y] != null) {
+                    debrisTiles[x][y].destroyBody(world);
+                    debrisTiles[x][y] = null;
+                }
+            }
+
+            // 2) generate rocks/debris ONCE
+           for (Position p : blueprint.getDebris()) {
+            int x = p.getX();
+            int y = p.getY();
+
+            ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
+
+            // 🚨 ABSOLUTE RULE: shovel tile + neighbors are ALWAYS sand
+            if (isOnOrNextTo(shovelPos, x, y)) {
+                debrisTiles[x][y] = new Debris(world, x, y, item);
+                continue;
+            }
+
+            // everything else may randomize
+            if (Math.random() < 0.25) {
+                rockTiles[x][y] = new Rock(world, x, y, item);
+            } else {
+                debrisTiles[x][y] = new Debris(world, x, y, item);
+            }
+        }
+            // 3) extra safety: remove any rock near shovel (in case anything slipped)
+            forceNoRocksNearShovel(shovelPos);
+
+            // 4) accept layout if reachable
+            if (isShovelReachable(blueprint, rockTiles, fenceTiles)) {
+                break;
+            }
+
+            // 5) last fallback: no rocks at all
+            if (attempt == MAX_ATTEMPTS - 1) {
+                for (Position p : blueprint.getDebris()) {
+                    int x = p.getX();
+                    int y = p.getY();
+
+                    if (rockTiles[x][y] != null) {
+                        rockTiles[x][y].destroyBody(world);
+                        rockTiles[x][y] = null;
+                    }
+                    if (debrisTiles[x][y] != null) {
+                        debrisTiles[x][y].destroyBody(world);
+                        debrisTiles[x][y] = null;
+                    }
+
+                    ItemUnderDebris item = blueprint.getItemsUnderDebris().get(p);
+                    debrisTiles[x][y] = new Debris(world, x, y, item);
+                }
+            }
+        }
+
+        this.soil = new Soil[w][h];
         for (int x = 0; x < w; x++) {
             for (int y = 0; y < h; y++) {
-                this.flowers[x][y] = new Soil(x, y, this);
+                this.soil[x][y] = new Soil(x, y, this);
             }
         }
         // rough estimate for a quota
         harvestQuota = (w*h) / 20;
         generatePaths();
+
+
     }
 
     /**
@@ -275,7 +279,7 @@ public class GameMap {
      * @param frameTime the time that has passed since the last update
      */
     public void tick(float frameTime) {
-        RemainingDaylight -= frameTime;
+        remainingDaylight -= frameTime;
 
         this.player.tick(frameTime);
 
@@ -340,8 +344,11 @@ public class GameMap {
     }
 
     /**
-     * Checks if player and animal are colliding based on their radii.
-     * Player radius ~0.3f, Animal radius ~0.48f. Sum ~0.78f.
+     * Checks whether the player is colliding with an animal.
+     *
+     * @param p the player
+     * @param a the animal
+     * @return true if the player and animal overlap
      */
     private boolean isColliding(Player p, Animal a) {
         if (!a.isAlive())
@@ -359,13 +366,11 @@ public class GameMap {
     }
 
     /**
-     * Handles removing debris/rocks on the tile the player is facing.
-     * Sand debris can be removed with or without a shovel (different sound speed).
-     * Rocks require a shovel to be removed.
-     * If something is hidden under the removed tile, it gets spawned into the
-     * world.
+     * Removes debris or rocks on the tile the player is facing.
+     * Sand can always be removed, rocks require a shovel.
+     * Hidden items are spawned when the tile is cleared.
      *
-     * @param pos tile position the player is interacting with (usually facing tile)
+     * @param pos tile position the player interacts with
      */
     public void interactWithDebris(Position pos) {
         int x = pos.getX();
@@ -425,13 +430,17 @@ public class GameMap {
             if (item != null) {
                 switch (item) {
                     case EXIT:
-                        this.exits.add(new Exit(x, y));
+                        if (this.exit == null) {
+                            this.exit = new Exit(x, y);
+                        }
                         break;
                     case FERTILIZER:
                         this.fertilizers.add(new Fertilizer(x, y));
                         break;
                     case SHOVEL:
-                        this.shovels.add(new Shovel(x, y));
+                        if (this.shovel == null) {
+                        this.shovel = new Shovel(x, y);
+                        };
                         break;
                     case WATERING_CAN:
                         this.wateringCans.add(new WateringCan(x, y));
@@ -460,13 +469,18 @@ public class GameMap {
                 if (item2 != null) {
                     switch (item2) {
                         case EXIT:
-                            this.exits.add(new Exit(x, y));
+                            if (this.exit == null) {
+                                this.exit = new Exit(x, y);
+
+                            }
                             break;
                         case FERTILIZER:
                             this.fertilizers.add(new Fertilizer(x, y));
                             break;
                         case SHOVEL:
-                            this.shovels.add(new Shovel(x, y));
+                            if (this.shovel == null) {
+                            this.shovel = new Shovel(x, y);
+                            };
                             break;
                         case WATERING_CAN:
                             this.wateringCans.add(new WateringCan(x, y));
@@ -651,7 +665,7 @@ public class GameMap {
      * @return true if at least one exit tile exists
      */
     public boolean isExitFound() {
-        return exits != null && !exits.isEmpty();
+        return exit != null;
     }
 
     /**
@@ -685,75 +699,107 @@ public class GameMap {
      * is on an exit tile that is free from debris
      */
     public boolean isPlayerOnFreeExitTile() {
-        if (exits == null || exits.isEmpty())
-            return false;
+        if (exit == null) return false;
 
-        int intPlayerX = Math.round(player.getX());
-        int intPlayerY = Math.round(player.getY());
+        int px = Math.round(player.getX());
+        int py = Math.round(player.getY());
 
-        Exit exit = exits.get(0);
-        int intExitX = Math.round(exit.getX());
-        int intExitY = Math.round(exit.getY());
+        int ex = Math.round(exit.getX());
+        int ey = Math.round(exit.getY());
 
-        if (intPlayerX == intExitX && intPlayerY == intExitY &&
-                getOneDebrisTile(intPlayerX, intPlayerY) == null) {
-            return true;
+        return px == ex && py == ey && getOneDebrisTile(px, py) == null;
+    }
+    /**
+     * Returns the shovel's tile position from the blueprint.
+     * Throws if the map has zero or multiple shovels.
+     */
+    private Position findShovelPos(MapBlueprint blueprint) {
+        Position found = null;
+
+        for (Map.Entry<Position, ItemUnderDebris> e : blueprint.getItemsUnderDebris().entrySet()) {
+            if (e.getValue() == ItemUnderDebris.SHOVEL) {
+                if (found != null) {
+                    throw new IllegalStateException(
+                        "Map has MORE THAN ONE shovel (ItemUnderDebris.SHOVEL). Fix the .properties file!"
+                        + " First at " + found.getX() + "," + found.getY()
+                        + " second at " + e.getKey().getX() + "," + e.getKey().getY()
+                    );
+                }
+                found = e.getKey();
+            }
         }
-        return false;
+
+        if (found == null) {
+            throw new IllegalStateException("Map has NO shovel (ItemUnderDebris.SHOVEL).");
+        }
+
+        return found;
     }
 
     /**
-     * Checks that the shovel can be reached from the entrance
-     * without destroying rocks, preventing soft-lock maps.
+     * Checks whether the shovel can be reached from the entrance
+     * without removing rocks.
+     * Used to prevent soft-lock maps.
+     *
+     * @param blueprint map blueprint
+     * @param rockTiles generated rock layout
+     * @param fenceTiles fence layout
+     * @return true if the shovel is reachable
      */
     private boolean isShovelReachable(MapBlueprint blueprint, Rock[][] rockTiles, Fence[][] fenceTiles) {
         Position start = blueprint.getEntrance();
-        if (start == null)
-            return true;
+        if (start == null) return true;
 
-        // find shovel position (where the SHOVEL is hidden under debris)
-        Position shovelPos = null;
-        for (Map.Entry<Position, ItemUnderDebris> e : blueprint.getItemsUnderDebris().entrySet()) {
-            if (e.getValue() == ItemUnderDebris.SHOVEL) {
-                shovelPos = e.getKey();
-                break;
-            }
-        }
-        if (shovelPos == null)
-            return true;
+        Position shovelPos = findShovelPos(blueprint);
+        if (shovelPos == null) return true;
 
         int w = blueprint.getWidth();
         int h = blueprint.getHeight();
+
+        // Goal tiles = neighbors of shovel tile (where player can stand to clear it)
+        List<Position> goals = new ArrayList<>();
+        int sx = shovelPos.getX();
+        int sy = shovelPos.getY();
+
+        int[] dx = { 1, -1, 0, 0 };
+        int[] dy = { 0, 0, 1, -1 };
+
+        for (int i = 0; i < 4; i++) {
+            int gx = sx + dx[i];
+            int gy = sy + dy[i];
+
+            if (gx < 0 || gy < 0 || gx >= w || gy >= h) continue;
+            if (fenceTiles[gx][gy] != null) continue;
+            if (rockTiles[gx][gy] != null) continue;
+
+            goals.add(new Position(gx, gy));
+        }
+
+        // If all 4 neighbors are fenced/rocked -> impossible
+        if (goals.isEmpty()) return false;
 
         boolean[][] visited = new boolean[w][h];
         java.util.ArrayDeque<Position> q = new java.util.ArrayDeque<>();
         q.add(start);
         visited[start.getX()][start.getY()] = true;
 
-        int[] dx = { 1, -1, 0, 0 };
-        int[] dy = { 0, 0, 1, -1 };
-
         while (!q.isEmpty()) {
             Position cur = q.removeFirst();
-            if (cur.equals(shovelPos))
-                return true;
+
+            // reached a valid neighbor tile next to shovel
+            for (Position goal : goals) {
+                if (cur.equals(goal)) return true;
+            }
 
             for (int i = 0; i < 4; i++) {
                 int nx = cur.getX() + dx[i];
                 int ny = cur.getY() + dy[i];
 
-                if (nx < 0 || ny < 0 || nx >= w || ny >= h)
-                    continue;
-                if (visited[nx][ny])
-                    continue;
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                if (visited[nx][ny]) continue;
 
-                // blocked by fence
-                if (fenceTiles[nx][ny] != null)
-                    continue;
-
-                // blocked by rock (cannot remove without shovel)
-                if (rockTiles[nx][ny] != null)
-                    continue;
+                if (fenceTiles[nx][ny] != null) continue;
+                if (rockTiles[nx][ny] != null) continue;
 
                 visited[nx][ny] = true;
                 q.add(new Position(nx, ny));
@@ -762,7 +808,45 @@ public class GameMap {
 
         return false;
     }
+    /**
+     * Ensures there are no rocks on the shovel tile or its 4-neighbors.
+     */
+    private void forceNoRocksNearShovel(Position shovelPos) {
+        if (shovelPos == null) return;
 
+        int w = blueprint.getWidth();
+        int h = blueprint.getHeight();
+
+        int sx = shovelPos.getX();
+        int sy = shovelPos.getY();
+
+        // shovel tile + 4 neighbors
+        int[] dx = {0, 1, -1, 0, 0};
+        int[] dy = {0, 0, 0, 1, -1};
+
+        for (int i = 0; i < dx.length; i++) {
+            int x = sx + dx[i];
+            int y = sy + dy[i];
+
+            if (x < 0 || y < 0 || x >= w || y >= h) continue;
+
+            // If a rock exists here, destroy + remove it
+            if (rockTiles[x][y] != null) {
+                rockTiles[x][y].destroyBody(world);
+                rockTiles[x][y] = null;
+            }
+        }
+    }
+
+    /**
+     * Returns true if (x,y) is the same as position a or directly adjacent (4-neighborhood).
+     */
+    private static boolean isOnOrNextTo(Position a, int x, int y) {
+        if (a == null) return false;
+        int dx = Math.abs(x - a.getX());
+        int dy = Math.abs(y - a.getY());
+        return (dx + dy) <= 1; // same tile OR directly adjacent
+    }
     /** Returns the player on the map. */
     public Player getPlayer() {
         return player;
@@ -773,17 +857,11 @@ public class GameMap {
         return this.chest;
     }
 
-    /** Returns the flowers on the map. */
+    /** Returns all the Soil on the map. */
     public List<Soil> getSoil() {
-        return Arrays.stream(flowers).flatMap(Arrays::stream).toList();
+        return Arrays.stream(soil).flatMap(Arrays::stream).toList();
     }
 
-    // returns the Snail on the map
-    public Snail getSnail() {
-        return snail;
-    }
-
-    //
     public Debris[][] getDebrisTiles() {
         return debrisTiles;
     }
@@ -800,21 +878,22 @@ public class GameMap {
         return wateringCans;
     }
 
-    public List<Shovel> getShovels() {
-        return shovels;
+    public Shovel getShovel() {
+        return shovel;
     }
 
-    public List<Exit> getExits() {
-        return exits;
+    public void setShovel(Shovel shovel) {
+        this.shovel = shovel;
     }
 
-    public Birdy getBirdy() {
-        return birdy;
+    public Exit getExit() {
+        return exit;
     }
 
-    public Chicken getChicken() {
-        return chicken;
+    public void setExit(Exit exit) {
+        this.exit = exit;
     }
+
 
     public List<Crop> getCrops() {
         return crops;
@@ -825,11 +904,11 @@ public class GameMap {
     }
 
     public float getRemainingDaylight() {
-        return RemainingDaylight;
+        return remainingDaylight;
     }
 
-    public void setRemainingDaylight(float RemainingDaylight) {
-        this.RemainingDaylight = RemainingDaylight;
+    public void setRemainingDaylight(float remainingDaylight) {
+        this.remainingDaylight = remainingDaylight;
     }
 
     public PathTile[][] getPathTiles() {
@@ -855,11 +934,15 @@ public class GameMap {
     public void setCarrotSeed(boolean carrotSeed) {
         this.carrotSeed = carrotSeed;
     }
-
+    /** 
+     * Returns the debris object at the given tile, or null if none exists.
+     */
     public Debris getOneDebrisTile(int x, int y) {
         return debrisTiles[x][y];
     }
-
+    /**
+    * Returns the path tile at the given position, or null if no path exists there.
+    */
     public PathTile getOnePathTile(int x, int y) {
         return pathTiles[x][y];
     }

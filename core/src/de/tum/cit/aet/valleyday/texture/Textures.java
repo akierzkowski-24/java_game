@@ -13,7 +13,7 @@ public class Textures {
 
     public static final TextureRegion CHEST = SpriteSheet.BASIC_TILES.at(5, 5);
     public static final TextureRegion CHEST_OPENED = SpriteSheet.BASIC_TILES.at(5, 4);
-    public static final TextureRegion SNAIL_1 = SpriteSheet.SNAIL.at(1, 1);
+    public static final TextureRegion SNAIL = SpriteSheet.SNAIL.at(1, 1);
     public static final TextureRegion DEBRIS = SpriteSheet.BASIC_TILES.at(3, 3);
     public static final TextureRegion EXIT = SpriteSheet.FENCE_GATE.at(1, 1);
     public static final TextureRegion FENCE = SpriteSheet.FARM_THINGS.at(7, 2);

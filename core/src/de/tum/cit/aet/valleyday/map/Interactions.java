@@ -121,15 +121,13 @@ public class Interactions {
      */
 
     public static void handleTools(GameMap map, Player player, Hud hud) {
-        for (Shovel shovel : map.getShovels()) {
-            Position shovelPosition = new Position(Math.round(shovel.getX()), Math.round(shovel.getY()));
-            if (shovelPosition.equals(player.currentPosition())) {
+        Shovel shovel = map.getShovel();
+        if (shovel != null) {
+            Position shovelPos = new Position(Math.round(shovel.getX()), Math.round(shovel.getY()));
+            if (shovelPos.equals(player.currentPosition())) {
                 player.hasShovel(true);
-                System.out.println("Picked up a Shovel!");
-                // removes the shovel that player stepped on and breaks the loop
-                map.getShovels().remove(shovel);
+                map.setShovel(null);
                 SoundEffect.TOOL_COLLECT.play();
-                break;
             }
         }
 

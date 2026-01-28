@@ -14,14 +14,12 @@ import de.tum.cit.aet.valleyday.map.GameMap;
 import de.tum.cit.aet.valleyday.map.Interactions;
 import de.tum.cit.aet.valleyday.map.animals.Animal;
 import de.tum.cit.aet.valleyday.map.animals.Snail;
+import de.tum.cit.aet.valleyday.map.item.BonusTime;
 import de.tum.cit.aet.valleyday.map.item.Crop;
-import de.tum.cit.aet.valleyday.map.item.Exit;
 import de.tum.cit.aet.valleyday.map.item.Fertilizer;
 import de.tum.cit.aet.valleyday.map.item.Scarecrow;
-import de.tum.cit.aet.valleyday.map.item.Shovel;
 import de.tum.cit.aet.valleyday.map.item.Soil;
 import de.tum.cit.aet.valleyday.map.item.SpeedBoost;
-import de.tum.cit.aet.valleyday.map.item.BonusTime;
 import de.tum.cit.aet.valleyday.map.item.WateringCan;
 import de.tum.cit.aet.valleyday.texture.Drawable;
 
@@ -100,7 +98,7 @@ public class GameScreen implements Screen {
         }
 
         // Update the camera
-        if (map.getPlayer().hasEncounteredAnimal() == false) {
+        if (!map.getPlayer().hasEncounteredAnimal()) {
             updateCamera();
         }
 
@@ -181,13 +179,16 @@ public class GameScreen implements Screen {
         for (WateringCan wateringCan : map.getWateringCans()) {
             draw(spriteBatch, wateringCan);
         }
-        for (Shovel shovel : map.getShovels()) {
-            draw(spriteBatch, shovel);
+        if (map.getShovel() != null) {
+            draw(spriteBatch, map.getShovel());
+
         }
-                
-        for (Exit exit : map.getExits()) {
-            draw(spriteBatch, exit, 0.5f);
+              
+        if (map.getExit() != null) {
+            draw(spriteBatch, map.getExit());
+
         }
+
         for (Crop crop : map.getCrops()) {
             draw(spriteBatch, crop);
         }
