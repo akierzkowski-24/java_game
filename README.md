@@ -94,7 +94,7 @@ Arrow keys: Move player
 S: Shoo(scare) away a Wildlife
 R: interaction with the chest and scarecrow placement
 A: plant seeds, harvest mature crops
-D: destroy debris (shovel required for rocks!)
+D: destroy debris (may be sand or rock, rocks require a shovel.)
 
 ## Game Mechanics
 
@@ -158,3 +158,4 @@ Key types:
 ## Notes for Reviewers
 - The camera intentionally freezes when the player is touched by an animal to visually emphasize the encounter.
 - Player interactions (harvesting, planting, picking up items, shooing animals) are handled in the Interactions class to keep responsibilities clearly separated.
+- The template originally referenced de.tum.cit.ase.valleyday.DesktopLauncher, but our project uses the package de.tum.cit.aet.valleyday. We updated the build.gradle to match our code structure so the project runs correctly
